@@ -820,3 +820,24 @@ footer a:hover{color:var(--brand)}
   .subheader-claim,.subheader-zeit{display:none}
   .subheader-in{justify-content:center;min-height:34px}
 }
+
+/* =====================================================================
+   Siegel-Band an die Marke anpassen (Stellschrauben aus siegel.css)
+   =====================================================================
+   siegel.css sucht Variablennamen der 123pflege-Serie (--beere, --text-2,
+   --grau-flaeche, --gutter). Die heissen hier anders, sonst griffen die
+   Rueckfallwerte — unter anderem Beere-Rot fuer den Link, was gegen die
+   Markenregel verstiesse, und 24px Seitenrand statt --rand, was das Band
+   gegen alle anderen Abschnitte verschoebe.
+   :root davor, damit die Werte unabhaengig von der Ladereihenfolge der
+   beiden Stylesheets gewinnen. */
+:root .siegel-streifen,
+:root .siegel-dialog{
+  --siegel-flaeche:var(--grey-100);
+  --siegel-text:var(--grey-700);
+  --siegel-stark:var(--ink);
+  --siegel-weiss:var(--white);
+  --siegel-akzent:var(--brand);
+  --siegel-radius:10px;
+  --siegel-gutter:var(--rand);
+}
