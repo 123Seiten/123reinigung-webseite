@@ -1,28 +1,68 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Hero from '../components/Hero.astro';
+import Hero123 from '../components/Hero123.astro';
+import AnfrageFunnel from '../components/AnfrageFunnel.astro';
 import SiegelStreifen from '../components/SiegelStreifen.astro';
-import TrustBar from '../components/TrustBar.astro';
 import Referenzen from '../components/Referenzen.astro';
-import Bereiche from '../components/Bereiche.astro';
 import Problem from '../components/Problem.astro';
 import Leistungen from '../components/Leistungen.astro';
 import Ablauf from '../components/Ablauf.astro';
 import Fallbeispiele from '../components/Fallbeispiele.astro';
 import FAQ from '../components/FAQ.astro';
-import AnfrageFormular from '../components/AnfrageFormular.astro';
+import AbschlussCta from '../components/AbschlussCta.astro';
+
+/* Dasselbe Hintergrundvideo wie auf der Franchise-Seite: die Maschinen im
+   Einsatz. Es zeigt die Arbeit, nicht das Franchise-System — fuer die
+   Startseite also genauso richtig. Das Parlament-Foto bleibt darunter liegen
+   und ist das, was bei „Bewegung reduzieren" und auf langsamen Leitungen zu
+   sehen ist. */
+import breitAv1 from '../assets/video/franchise-desktop.av1.mp4?url';
+import breitH264 from '../assets/video/franchise-desktop.mp4?url';
+import mittelAv1 from '../assets/video/franchise-tablet.av1.mp4?url';
+import mittelH264 from '../assets/video/franchise-tablet.mp4?url';
+import schmalAv1 from '../assets/video/franchise-mobil.av1.mp4?url';
+import schmalH264 from '../assets/video/franchise-mobil.mp4?url';
 ---
 
 <Layout>
-  <Hero />
-  <SiegelStreifen />
-  <TrustBar />
+  {/*
+    Hero nach dem Vorbild von 123pflege.at (Skill 123skill-hero).
+    Foto: dieselbe Aufnahme wie bisher, horizontal gespiegelt, damit der
+    Mitarbeiter links steht und die Karten rechts freie Fläche haben.
+    Die abgebildete Person ist aus datenschutzrechtlichen Gründen
+    KI-generiert — siehe src/config/bilder.ts, Eintrag heroParlament.
+  */}
+  <Hero123
+    bild="hero-parlament-mobil.webp"
+    bildBreit="hero-parlament.webp"
+    video={{
+      breit: { av1: breitAv1, h264: breitH264 },
+      mittel: { av1: mittelAv1, h264: mittelH264 },
+      schmal: { av1: schmalAv1, h264: schmalH264 },
+    }}
+    alt="Mitarbeiter im blauen Arbeitsanzug reinigt mit einem Flächenreiniger das Pflaster vor dem Parlament in Wien, im Hintergrund der Pallas-Athene-Brunnen"
+    dach="Für Flächen, die man nicht ersetzen kann"
+    titel="<em>Spezial&shy;reinigung</em> für empfindliche Flächen."
+    unterzeile="Wir reinigen dort, wo Fehler unverzeihlich sind — säurefrei, ohne Hochdruck, nach Herstellervorgabe."
+    merkmale={[
+      "<span><b>104 Jahre</b> Erfahrung</span>",
+      "<span><b>Säurefrei</b> ohne Hochdruck</span>",
+      "<span><b>Öster&shy;reich&shy;weit</b> im Einsatz</span>",
+    ]}
+    variante="hoch"
+    unterkante="180px"
+    fokus={{ standard: '50% 52%', ab1000: '50% 68%', ab1280: '50% 68%', bis599: '50% 53%' }}
+    drehpunkt="17% 45%"
+  >
+    <AnfrageFunnel slot="karte" />
+    <SiegelStreifen slot="unten" klassen="einstieg123-3" />
+  </Hero123>
+
   <Referenzen />
-  <Bereiche />
   <Problem />
   <Leistungen />
   <Ablauf />
   <Fallbeispiele />
   <FAQ />
-  <AnfrageFormular />
+  <AbschlussCta />
 </Layout>

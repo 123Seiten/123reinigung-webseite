@@ -53,8 +53,20 @@ export const brand = {
   },
 
   logo: {
-    /** Relativ zu public/, ohne führenden Slash (Basis-Pfad wird von Logo.astro ergänzt). */
-    src: 'assets/logo/logo-full.svg',
+    /**
+     * Relativ zu public/, ohne führenden Slash (Basis-Pfad wird von Logo.astro
+     * ergänzt). Seit 08.12.2026 die überarbeitete Fassung (1316x350, auf den
+     * Inhalt zugeschnitten). Die vorherige Fassung liegt unverändert als
+     * logo-full.svg daneben.
+     */
+    src: 'assets/logo/logo-123reinigung.png',
+    /**
+     * Kopie ohne die Slogan-Zeile „Zertifizierter Betrieb" — am Handy ist sie
+     * in der 68 px hohen Leiste unlesbar (Skill 123skill-hero, ANGLEICHEN.md
+     * Abschnitt 3). Erzeugt aus logo-123reinigung.png, maßgleich zugeschnitten,
+     * damit beim Umschalten nichts springt.
+     */
+    srcOhneSlogan: 'assets/logo/logo-123reinigung-ohne-slogan.png',
   },
 
   /**

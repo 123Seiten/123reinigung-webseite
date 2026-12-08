@@ -1,5 +1,6 @@
 ---
 import LeistungLayout from '../../layouts/LeistungLayout.astro';
+import InhaltsBild from '../../components/InhaltsBild.astro';
 ---
 <LeistungLayout
   title="Pflasterreinigung ohne ausgespülte Fugen | 123Reinigung"
@@ -28,6 +29,10 @@ import LeistungLayout from '../../layouts/LeistungLayout.astro';
         <p>Ein Hochdruckreiniger, senkrecht aufgesetzt und mit vollem Druck geführt, spült diesen Sand aus. Die Fläche ist danach sauber und gleichzeitig beschädigt: Ohne Nachverfugung lockern sich die Steine binnen Monaten, wandern aus, und in die offene Fuge wächst Unkraut schneller nach als vorher.</p>
         <p>Dazu kommt die Oberfläche selbst. Zu hoher Druck raut Betonpflaster auf und trägt die Vorsatzschicht ab — die dünne, dichte Deckschicht, die den Stein überhaupt schmutzabweisend macht. Danach verschmutzt die Fläche schneller als vor der Reinigung. Bei Naturstein, besonders bei Kalkstein, gilt zusätzlich dieselbe Regel wie beim Marmor: keine sauren Reiniger.</p>
       </div>
+      <figure class="leistung-bild">
+        <InhaltsBild eintrag="leistungPflaster" widths={[640, 960, 1280, 1800]} sizes="(min-width: 1248px) 1200px, 94vw" />
+        <figcaption>Betonsteinpflaster im Reihenverband. Der Fugensand hält die Fläche zusammen — er darf beim Reinigen nicht herausgespült werden.</figcaption>
+      </figure>
     </div>
   </section>
 

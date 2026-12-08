@@ -1,0 +1,41 @@
+---
+/**
+ * Abschluss der Startseite: ein Foto über die volle Breite, darüber eine
+ * schwebende weiße Karte mit der letzten Handlungsaufforderung.
+ *
+ * Das Foto ist hier reine Fläche — die Aussage steht in der Karte. Darum
+ * liegt es in einem `aria-hidden`-Container: der Alt-Text aus dem Manifest
+ * würde Vorlesegeräten nur eine zweite, inhaltlich leere Beschreibung geben.
+ * Im Impressum bleibt die Bildquelle trotzdem gelistet, weil der Eintrag
+ * derselbe ist wie auf der Pflaster-Seite.
+ *
+ * Der Knopf heißt genauso wie der in der Kopfleiste — eine Aktion behält
+ * im ganzen Haus denselben Namen.
+ */
+import InhaltsBild from './InhaltsBild.astro';
+import { brand } from '../config/brand';
+
+const base = import.meta.env.BASE_URL;
+---
+<section class="abschluss reveal">
+  <div class="abschluss-bild" aria-hidden="true">
+    <InhaltsBild eintrag="leistungPflaster" widths={[768, 1200, 1600, 1920]} sizes="100vw" />
+  </div>
+
+  <div class="wrap">
+    <div class="abschluss-karte">
+      <h2 class="display">Was dürfen wir für Sie reinigen?</h2>
+      <p>
+        Sagen Sie uns, um welche Fläche es geht. Wir sehen sie uns an und nennen
+        Ihnen das Verfahren und was es kostet. Und wenn wir sie nicht sicher
+        reinigen können, sagen wir auch das.
+      </p>
+      <div class="abschluss-aktionen">
+        <a class="btn" href={`${base}#anfrage`}>Angebot anfordern</a>
+        <a class="abschluss-tel" href={`tel:${brand.unternehmen.telefon}`}>
+          Oder anrufen: <b>{brand.unternehmen.telefonAnzeige}</b>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

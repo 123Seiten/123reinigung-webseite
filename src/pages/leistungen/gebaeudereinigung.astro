@@ -1,5 +1,6 @@
 ---
 import LeistungLayout from '../../layouts/LeistungLayout.astro';
+import InhaltsBild from '../../components/InhaltsBild.astro';
 ---
 <LeistungLayout
   title="Gebäudereinigung mit festen Teams | 123Reinigung"
@@ -28,6 +29,10 @@ import LeistungLayout from '../../layouts/LeistungLayout.astro';
         <p>Dazu kommt die Personalfluktuation. Wechselt die Reinigungskraft, wechselt das Ergebnis, weil das Wissen über ein Objekt selten aufgeschrieben ist: welcher Boden welche Behandlung verträgt, wo der Zugang zum Technikraum liegt, welcher Bereich montags nicht betreten werden darf.</p>
         <p>Ohne Objektdokumentation und ohne festes Team beginnt jede Einarbeitung wieder bei null. Der Auftraggeber merkt es an schwankender Qualität, nicht an der Ursache.</p>
       </div>
+      <figure class="leistung-bild">
+        <InhaltsBild eintrag="leistungGebaeude" widths={[640, 960, 1280, 1800]} sizes="(min-width: 1248px) 1200px, 94vw" />
+        <figcaption>Treppenhaus, Foyer, Aufzugsbereich: die Flächen, an denen zuerst auffällt, wenn eine Woche ausgefallen ist.</figcaption>
+      </figure>
     </div>
   </section>
 

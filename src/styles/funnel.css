@@ -1,0 +1,389 @@
+/* ===========================================================================
+   Mehrstufiger Funnel in der Hero-Aktionskarte.
+   Aufbau und Klassennamen wie auf https://123pflege.at/franchise/
+   (.leiste / .leiste-schritt / .funnel-schritt / .funnel-karte--hero),
+   Farben, Rundungen und Schriftgrößen aber die dieser Seite.
+   Wird nach hero123.css und hero123-projekt.css geladen.
+   =========================================================================== */
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* ---------- Karte ---------- */
+.rechner {
+  position: relative; z-index: 1;
+  background: var(--white);
+  /* 22 px wie die Karten auf 123pflege.at — gemessen, nicht geschätzt.
+     Der Rest der Seite bleibt eckig (--r: 4px); weich sind nur die beiden
+     Karten im Hero und was in der Funnel-Karte steht. */
+  border-radius: var(--karten-radius, 22px);
+  box-shadow: 0 30px 60px -36px rgba(0, 60, 100, .55), 0 0 0 1px var(--grey-300);
+  padding: clamp(22px, 3vw, 30px);
+}
+.rechner, .rechner * { box-sizing: border-box }
+.rechner .btn { width: 100%; margin-top: 18px }
+.rechner .btn:active { transform: none }
+
+.rechner.funnel-karte--hero { padding: 18px 24px 20px; display: flex; flex-direction: column; scroll-margin-top: 96px }
+/* Sprungziele der Kopf- und der unteren Aktionsleiste */
+#anfrage, #bereiche { scroll-margin-top: 96px }
+@media (min-width: 1000px) {
+  .rechner.funnel-karte--hero { min-height: 512px }
+}
+@media (min-width: 420px) {
+  .rechner.funnel-karte--hero { padding-inline: 30px }
+}
+
+/* ---------- Fortschrittsleiste ---------- */
+/* --punkt-r ist der halbe Perlendurchmesser: so weit sind die Mittelpunkte
+   des ersten und des letzten Punktes von den Kartenraendern entfernt.
+   Die Linie laeuft genau von Mittelpunkt zu Mittelpunkt, darum landet
+   --fortschritt (0, 0.5, 1) exakt auf den Punkten. */
+.leiste { --punkt-zeile: 30px; --punkt-r: 15px; position: relative; margin-bottom: 14px }
+.leiste::before,
+.leiste-fuellung {
+  content: ""; position: absolute; left: var(--punkt-r); right: auto;
+  top: calc(var(--punkt-zeile) / 2 - 1px); height: 2px; border-radius: 2px;
+}
+.leiste::before { right: var(--punkt-r); background: var(--grey-300) }
+.leiste-fuellung {
+  width: calc((100% - 2 * var(--punkt-r)) * var(--fortschritt, 0)); overflow: hidden;
+  background: linear-gradient(90deg, var(--brand-dark), var(--brand));
+  transition: width .6s cubic-bezier(.22, 1, .36, 1);
+}
+.leiste-fuellung::after {
+  content: ""; position: absolute; inset: -3px 0; width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .85), transparent);
+  transform: translateX(-120%);
+}
+.leiste.schimmert .leiste-fuellung::after { animation: leisteSchimmer .9s ease-out .25s 1 }
+@keyframes leisteSchimmer { to { transform: translateX(320%) } }
+
+.leiste-punkte {
+  position: relative; display: grid; grid-template-columns: repeat(var(--schritte, 3), 1fr);
+  margin: 0; padding: 0; list-style: none;
+}
+.leiste-schritt { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0 }
+/* Erster und letzter Punkt sitzen buendig an den Raendern statt in der Mitte
+   ihrer Spalte — die Leiste nutzt so die ganze Kartenbreite. */
+.leiste-schritt:first-child { align-items: flex-start }
+.leiste-schritt:last-child { align-items: flex-end }
+/* Feste Breite: sonst ist der Punkt nur so breit wie sein ::before (14 px
+   ruhend, 30 px aktiv) und der letzte Mittelpunkt wandert beim
+   Schrittwechsel um 8 px. */
+.punkt { position: relative; width: var(--punkt-zeile); height: var(--punkt-zeile); display: grid; place-items: center }
+.punkt::before {
+  content: ""; display: block; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--white); box-shadow: inset 0 0 0 2px var(--grey-300);
+  transition: width .3s, height .3s, background .3s;
+}
+.punkt svg { position: absolute; width: 10px; height: 10px; color: var(--white); opacity: 0 }
+.leiste-label {
+  font-size: .8rem; line-height: 1.2; color: var(--grey-500);
+  text-align: center; white-space: nowrap;
+}
+.ist-erledigt .punkt::before { width: 18px; height: 18px; background: var(--brand); box-shadow: none }
+.ist-erledigt .punkt svg { opacity: 1 }
+.ist-erledigt .leiste-label { color: var(--ink) }
+.ist-erledigt { cursor: pointer }
+.ist-aktuell .leiste-label { color: var(--ink); font-weight: 600 }
+/* Die reflektierende Perle — Aufbau, Masse und Zeiten von 123pflege.at
+   uebernommen (.ist-aktuell .punkt::before/::after), nur in CI-Blau statt
+   Beere. Drei Lagen uebereinander:
+     1. radialer Lichtfleck links oben  -> die Woelbung
+     2. Farbverlauf als Grundkoerper    -> --glanz-verlauf
+     3. ein schmaler Streifen, der alle 4 s darueberlaeuft -> --glanz-reflex
+   Dazu der langsame Ring nach aussen (punktPuls). Der innere Schatten unten
+   macht aus der Scheibe eine Kugel — ohne ihn wirkt sie flach. */
+:root {
+  --glanz-licht: #ffffffeb;
+  --glanz-verlauf: linear-gradient(150deg, var(--brand) 25%, var(--brand-dark) 90%);
+  --glanz-reflex: linear-gradient(115deg, transparent 30%, #ffffff8c 42%, #fff 50%, #ffffff8c 58%, transparent 70%);
+  --glanz-sockel: inset 0 -3px 5px rgba(0, 0, 0, .22), 0 2px 6px rgba(0, 91, 150, .35);
+}
+.ist-aktuell .punkt::before {
+  width: 30px; height: 30px;
+  background:
+    radial-gradient(circle at 32% 26%, var(--glanz-licht) 0, rgba(255, 255, 255, .45) 18%, rgba(255, 255, 255, 0) 42%),
+    var(--glanz-verlauf);
+  box-shadow: var(--glanz-sockel);
+  animation: punktPuls 3.2s ease-out 1.2s infinite;
+}
+.ist-aktuell .punkt::after {
+  content: ""; position: absolute; top: 50%; left: 50%;
+  width: 30px; height: 30px; margin: -15px 0 0 -15px;
+  border-radius: 50%;
+  background: var(--glanz-reflex) no-repeat;
+  background-position: 120% 0; background-size: 250% 100%;
+  animation: punktGlanz 4s ease-in-out 1.6s infinite;
+}
+@keyframes punktPuls {
+  0%      { box-shadow: var(--glanz-sockel), 0 0 rgba(0, 113, 188, .4) }
+  70%, to { box-shadow: var(--glanz-sockel), 0 0 0 11px rgba(0, 113, 188, 0) }
+}
+@keyframes punktGlanz {
+  0%, 78% { background-position: 120% 0 }
+  to      { background-position: -60% 0 }
+}
+@media (max-width: 599px) {
+  .leiste-schritt:not(.ist-aktuell) .leiste-label { visibility: hidden }
+}
+
+/* ---------- Schritte ---------- */
+.funnel-schritt { border: 0; margin: 0; padding: 0; min-width: 0 }
+.funnel-schritt.hidden { display: none }
+.funnel-schritt.kommt { animation: schrittRein .26s cubic-bezier(.22, 1, .36, 1) both }
+.funnel-schritt.kommt-zurueck { animation: schrittZurueck .26s cubic-bezier(.22, 1, .36, 1) both }
+@keyframes schrittRein { from { opacity: 0; transform: translateX(14px) } }
+@keyframes schrittZurueck { from { opacity: 0; transform: translateX(-14px) } }
+
+.funnel-titel {
+  display: block; padding: 0; margin-bottom: 10px;
+  font-family: var(--f-text, 'Inter', sans-serif);
+  font-size: 1.15rem; font-weight: 600; line-height: 1.3; color: var(--ink);
+}
+.funnel-titel:focus { outline: none }
+.funnel-titel:focus-visible { outline: 3px solid var(--brand); outline-offset: 4px; border-radius: var(--r) }
+.funnel-titel .optional { font-size: .95rem; font-weight: 400; color: var(--grey-500) }
+
+/* Hoechstens zwei Zeilen: Die Zeile wird beim Messen der Kartenhoehe mit
+   einem Platzhalter derselben Laenge gefuellt (siehe hoeheFestlegen), damit
+   die Karte beim Schrittwechsel nicht nachwaechst. */
+.funnel-zusammenfassung {
+  margin: -4px 0 12px; font-size: .88rem; color: var(--grey-700);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.funnel-zusammenfassung:empty { display: none }
+
+/* ---------- Schritt 1: Bereiche ---------- */
+/* minmax(0, 1fr) statt 1fr: Eine 1fr-Spalte wird nie schmaler als das
+   laengste Wort darin. „PV-Freiflaechenanlage" hat die Kachel sonst auf
+   390 px aufgeblasen und die ganze Seite seitlich verschiebbar gemacht. */
+.funnel-auswahl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px }
+/* Bis 479 px eine Spalte. Zweispaltig bleiben dort nur 136 px je Kachel und
+   davon 87 px fuer den Text — „Natursteinboden" allein ist 141 px breit.
+   Nachgemessen am 08.12.2026: zweispaltig standen elf der sechzehn Bereiche
+   drei Zeilen hoch mit Trennstrichen. Stattdessen zeigt Schritt 1 am Handy
+   zuerst fuenf Bereiche und blendet den Rest auf Knopfdruck ein. */
+@media (max-width: 479px) { .funnel-auswahl { grid-template-columns: 1fr } }
+
+/* Kurzliste am Handy: Die Bereiche ab dem sechsten kommen erst auf Knopfdruck.
+   Ueber 479 px stehen sie zweispaltig und passen ohnehin, dort ist der Knopf
+   weg. */
+@media (max-width: 479px) {
+  .funnel-auswahl:not(.ist-offen) .funnel-wahl--spaeter { display: none }
+}
+.funnel-mehr {
+  display: block; width: 100%; margin-top: 8px; min-height: 44px;
+  padding: 11px 12px; cursor: pointer;
+  border: 1.5px dashed var(--grey-300); border-radius: var(--r); background: transparent;
+  font-family: inherit; font-size: .95rem; font-weight: 500; color: var(--brand);
+  transition: border-color .14s ease, background .14s ease;
+}
+/* Muss NACH der Grundregel stehen: gleiche Spezifitaet, die spaetere gewinnt.
+   Umgekehrt blieb der Knopf am Desktop stehen, wo ohnehin alles sichtbar ist. */
+@media (min-width: 480px) { .funnel-mehr { display: none } }
+.funnel-mehr:hover { border-color: var(--brand); background: var(--brand-tint) }
+.funnel-mehr:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px }
+.funnel-mehr[hidden] { display: none }
+.funnel-wahl {
+  display: flex; align-items: center; gap: 9px; min-height: 38px;
+  margin: 0; padding: 7px 10px; cursor: pointer;
+  border: 1.5px solid var(--grey-300); border-radius: var(--r); background: var(--white);
+  font-size: .85rem; font-weight: 500; line-height: 1.25; color: var(--ink);
+  transition: border-color .14s ease, background .14s ease;
+  /* Damit die schmale Spalte wirklich schmal sein darf, muss der Inhalt
+     mitgehen: Trennung nach Silben (greift ueber <html lang="de">). */
+  min-width: 0; hyphens: auto;
+}
+.funnel-wahl:hover { border-color: var(--brand) }
+.funnel-wahl input {
+  width: 17px; height: 17px; flex: 0 0 auto; margin: 0; padding: 0;
+  accent-color: var(--brand); cursor: pointer;
+}
+.funnel-wahl:has(input:checked) { border-color: var(--brand); background: var(--brand-tint) }
+.funnel-wahl:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px }
+
+/* ---------- Schritte 2 und 3: Felder ---------- */
+.funnel-felder { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; align-items: end }
+.funnel-felder .f-full { grid-column: 1 / -1 }
+@media (max-width: 479px) { .funnel-felder { grid-template-columns: 1fr } }
+.funnel-felder label { margin-bottom: 4px; font-size: .8rem }
+.funnel-felder input,
+.funnel-felder select { min-height: 44px; padding: 10px 12px; font-size: .95rem }
+.funnel-felder textarea { min-height: 76px; height: 76px; padding: 10px 12px; font-size: .95rem; resize: vertical }
+.funnel-felder .upload { padding: 14px 12px }
+.funnel-felder .upload-hint { font-size: .8rem }
+.funnel-felder .checkbox-label { font-size: .82rem }
+
+/* ---------- Fuß ---------- */
+.funnel-hinweis { margin-top: 8px; font-size: .88rem; color: #c0392b }
+.funnel-hinweis:empty { display: none }
+.funnel-aktionen { display: flex; align-items: center; gap: 14px; margin-top: 12px }
+.rechner.funnel-karte--hero .funnel-aktionen .btn { flex: 1 1 0; width: auto; margin-top: 0 }
+.funnel-zurueck {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0; margin: 0;
+  border: 0; background: none; cursor: pointer; font: inherit; font-size: .95rem;
+  color: var(--brand); text-decoration: underline; text-underline-offset: 3px;
+}
+.funnel-zurueck:hover { color: var(--brand-dark) }
+.funnel-zurueck:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px }
+.funnel-fuss-note { margin-top: 10px; font-size: .78rem; color: var(--grey-500); line-height: 1.5 }
+/* Der letzte Schritt füllt die Karte, damit die Knöpfe unten stehen bleiben */
+/* Die Karte ist eine Flex-Spalte, das Formular und der sichtbare Schritt
+   ziehen sich darin auf die volle Hoehe. Nur so landet die Aktionszeile
+   unten — ohne das war das Formular ein Block und margin-top:auto wirkungslos. */
+.funnel-karte--hero form { flex: 1; display: flex; flex-direction: column; min-width: 0 }
+/* Nur fuer den Augenblick der Messung (hoeheFestlegen): alle Schritte
+   untereinander in ihrer natuerlichen Hoehe. Ohne das teilen sich die drei
+   Schritte als Flex-Elemente die Hoehe des Formulars und offsetHeight
+   liefert nicht die Hoehe, die der Schritt allein braechte.
+   Gezeichnet wird in diesem Augenblick nie: Messen und Zuruecksetzen
+   laufen in einem Rutsch, der Browser zeichnet erst danach. */
+.funnel-karte--hero form.misst { min-height: 0; display: block }
+.funnel-karte--hero form.misst .funnel-schritt { display: flex; flex-direction: column; flex: none }
+.funnel-karte--hero .funnel-schritt:not(.hidden) { flex: 1; display: flex; flex-direction: column }
+.funnel-karte--hero .funnel-schritt:not(.hidden) .funnel-aktionen { margin-top: auto; padding-top: 12px }
+/* Der freie Platz sammelt sich zwischen Überschrift und Feldern: Felder,
+   Hinweiszeile und Aktionszeile ruecken als Block nach unten. Genau ein
+   auto-Rand je Schritt — ein zweiter auf der Aktionszeile wuerde den Platz
+   halbieren und die Knoepfe wieder in der Mitte schweben lassen. */
+@media (min-width: 1000px) {
+  .funnel-karte--hero .funnel-schritt:not(.hidden) > .funnel-felder,
+  .funnel-karte--hero .funnel-schritt:not(.hidden) > .funnel-auswahl--zwei { margin-top: auto }
+  /* Die Auswahlkacheln nehmen den freien Platz selbst auf, statt ihn als
+     Lücke über der ersten Reihe stehen zu lassen: das Raster wächst mit,
+     alle Reihen gleich viel. 44 px ist die Mindesthöhe einer Kachel. */
+  .funnel-karte--hero .funnel-schritt:not(.hidden) > .funnel-auswahl:not(.funnel-auswahl--zwei) {
+    flex: 1 1 auto;
+    align-content: stretch;
+    grid-auto-rows: minmax(44px, 1fr);
+  }
+  .funnel-karte--hero .funnel-schritt:not(.hidden) .funnel-aktionen { margin-top: 12px }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leiste-fuellung, .punkt::before { transition: none }
+  .ist-aktuell .punkt::before, .ist-aktuell .punkt::after { animation: none }
+  .leiste.schimmert .leiste-fuellung::after,
+  .funnel-schritt.kommt, .funnel-schritt.kommt-zurueck { animation: none }
+}
+
+/* Zwei breite Wahlfelder nebeneinander (Betrieb / Quereinstieg) */
+.funnel-auswahl--zwei { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+.funnel-auswahl--zwei .funnel-wahl { min-height: 44px }
+/* Überschrift einer Feldgruppe — sieht aus wie ein <label>, ist aber keines */
+.feld-titel { display: block; margin-bottom: 4px; font-size: .8rem; font-weight: 600; color: var(--grey-700) }
+.funnel-fuss-note a { color: var(--brand) }
+
+/* Daumenmaß: am Handy sind alle Wahlfelder mindestens 44 px hoch */
+@media (max-width: 599px) {
+  .funnel-wahl { min-height: 44px }
+  .funnel-auswahl { gap: 8px }
+}
+
+/* Am Handy ist der Funnel die Hauptbedienung: Auswahlzeilen, Feldnamen und
+   die Fußnote waren mit 13 px zu klein zum bequemen Lesen. */
+@media (max-width: 599px) {
+  .funnel-wahl { font-size: .95rem }
+  .funnel-felder label { font-size: .85rem }
+  .funnel-fuss-note { font-size: .82rem }
+}
+
+/* Schritt 1 ist am Handy länger als der Bildschirm (sechzehn Bereiche).
+   Damit „Weiter" immer in Daumenreichweite bleibt, klebt die Aktionszeile
+   am unteren Rand, solange die Karte angezeigt wird. Die seitenweite
+   CTA-Leiste blendet sich dafür aus – siehe .sticky.is-weg in global.css. */
+@media (max-width: 999px) {
+  .funnel-karte--hero .funnel-aktionen {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    background: var(--white);
+    padding-block: 10px 4px;
+    /* Luft für den Verlauf darüber: sonst liegt er auf der letzten Zeile,
+       auch wenn die Leiste am Kartenende gar nicht mehr klebt. */
+    margin-top: 20px;
+  }
+  .funnel-karte--hero .funnel-aktionen::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 100%;
+    height: 18px;
+    background: linear-gradient(to top, var(--white), rgba(255,255,255,0));
+    pointer-events: none;
+  }
+}
+
+
+/* ---------- Runde Ecken wie auf 123pflege.at ---------- */
+/* Karte 22 px, Eingaben und Kacheln 14 px — beides dort gemessen. */
+.funnel-karte--hero .funnel-wahl,
+.funnel-karte--hero input[type="text"],
+.funnel-karte--hero input[type="email"],
+.funnel-karte--hero input[type="tel"],
+.funnel-karte--hero select,
+.funnel-karte--hero textarea,
+.funnel-karte--hero .upload,
+.funnel-karte--hero .btn { border-radius: var(--feld-radius, 14px) }
+.funnel-karte--hero .funnel-zurueck { border-radius: var(--feld-radius, 14px) }
+
+/* ---------- Laufende Umrandung ---------- */
+/* Nachgebaut von 123pflege.at (.aktivierbar): ein kegelfoermiger Verlauf
+   dreht sich einmal in fuenf Sekunden um die Karte. Sichtbar ist davon nur
+   der 2 px breite Rand — die Maske stanzt die Flaeche aus (exclude).
+   @property macht den Winkel animierbar; ohne das springt der Verlauf.
+   Bei „Bewegung reduzieren" haelt die Regel in global.css ihn an; stehen
+   bleibt dann ein ruhiger Verlauf, kein Flackern. */
+@property --glanz-winkel { syntax: "<angle>"; inherits: false; initial-value: 0deg }
+@keyframes glanzUmlauf { to { --glanz-winkel: 360deg } }
+
+.funnel-karte--hero { --glanz-licht: #ffffffeb }
+.funnel-karte--hero::after {
+  content: "";
+  position: absolute; inset: 0; z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  padding: 2px;
+  background: conic-gradient(from var(--glanz-winkel),
+    var(--brand-dark) 0deg,
+    var(--brand) 80deg,
+    var(--glanz-licht) 105deg,
+    var(--brand) 130deg,
+    var(--brand-dark) 220deg,
+    var(--brand) 300deg,
+    var(--brand-dark) 360deg);
+  mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  mask-clip: content-box, border-box;
+  mask-origin: content-box, border-box;
+  mask-composite: exclude;
+  -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  -webkit-mask-clip: content-box, border-box;
+  -webkit-mask-origin: content-box, border-box;
+  -webkit-mask-composite: xor;
+  animation: glanzUmlauf 5s linear infinite;
+}
+
+/* ---------- Freitext füllt den freien Platz ---------- */
+/* In den Schritten mit Freitextfeld wäre der auto-Rand über den Feldern
+   verschenkter Raum: Statt Luft zu schieben wächst dort das Textfeld.
+   Die anderen Felder behalten ihre Höhe, nur das Freitextfeld dehnt sich. */
+@media (min-width: 1000px) {
+  .funnel-karte--hero .funnel-schritt:has(textarea) > .funnel-felder {
+    margin-top: 0;
+    flex: 1 1 auto;
+    /* align-items: stretch gegen das align-items: end der Grundregel —
+       als Flex-Spalte hiesse „end" sonst rechtsbuendig statt volle Breite. */
+    display: flex; flex-direction: column; align-items: stretch; gap: 12px;
+  }
+  .funnel-karte--hero .funnel-schritt:has(textarea) > .funnel-felder > .f-full:has(textarea) {
+    flex: 1 1 auto;
+    display: flex; flex-direction: column;
+  }
+  .funnel-karte--hero .funnel-schritt:has(textarea) textarea {
+    flex: 1 1 auto;
+    height: auto; min-height: 76px;
+  }
+}

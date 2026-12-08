@@ -1,23 +1,22 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import TileSelect from '../components/TileSelect.astro';
+import Hero123 from '../components/Hero123.astro';
+import FranchiseFunnel from '../components/FranchiseFunnel.astro';
 import SiegelStreifen from '../components/SiegelStreifen.astro';
-import FranchiseBewerbung from '../components/FranchiseBewerbung.astro';
+import SchirmherrenRaster from '../components/SchirmherrenRaster.astro';
+import { SCHIRM_EINLEITUNG } from '../config/schirmherren';
 import { brand } from '../config/brand';
 
-const base = import.meta.env.BASE_URL;
+// Hintergrundvideo je Gerät: AV1 (klein) mit H.264 als Rückfall. Über den Import
+// bekommt jede Datei einen Prüfsummen-Namen und darf lange im Browser-Speicher bleiben.
+import breitAv1 from '../assets/video/franchise-desktop.av1.mp4?url';
+import breitH264 from '../assets/video/franchise-desktop.mp4?url';
+import mittelAv1 from '../assets/video/franchise-tablet.av1.mp4?url';
+import mittelH264 from '../assets/video/franchise-tablet.mp4?url';
+import schmalAv1 from '../assets/video/franchise-mobil.av1.mp4?url';
+import schmalH264 from '../assets/video/franchise-mobil.mp4?url';
 
-const regionen = [
-  'Burgenland',
-  'Kärnten',
-  'Niederösterreich',
-  'Oberösterreich',
-  'Salzburg',
-  'Steiermark',
-  'Tirol',
-  'Vorarlberg',
-  'Wien',
-].map((name) => ({ value: name, label: name }));
+const base = import.meta.env.BASE_URL;
 ---
 
 <Layout
@@ -29,40 +28,51 @@ const regionen = [
   stickyCtaHref="#regionen"
 >
 
-  <!-- HERO -->
-  <section class="hero">
-    <div class="wrap hero-grid">
-      <div>
-        <p class="eyebrow">Die Idee</p>
-        <h1 class="display">Dein eigener Reinigungsbetrieb — <em>mit System dahinter.</em></h1>
-        <p class="hero-sub">
-          123Reinigung ist ein Franchise-System für spezialisierte Gebäudereinigung: Marmor, Stein, Fassade, Glas
-          und Photovoltaik. Für bestehende Betriebe und für Quereinsteiger, die es ernst meinen.
-        </p>
-        <div class="hero-cta">
-          <a class="btn" href="#regionen">Franchise-Unterlagen anfordern</a>
-        </div>
-        <p class="btn-note">Unverbindlich · Exklusiver Gebietsschutz · Digitale Kundengewinnung</p>
-      </div>
+  {/*
+    Hero nach dem Vorbild von 123pflege.at/franchise/ (Skill 123skill-hero):
+    Hintergrundvideo über die volle Breite, weiße Textkachel rechts, darunter
+    der dreistufige Bewerbungs-Funnel, unten links die Merkmal-Pillen.
+    Das Video ist eigenes Material (Langmann Facility Services), ohne Ton,
+    es lädt erst nach der Seite und bleibt bei „Bewegung reduzieren" aus.
+  */}
+  <Hero123
+    bild="franchise-stand.jpg"
+    bildBreit="franchise-stand-breit.jpg"
+    video={{
+      breit: { av1: breitAv1, h264: breitH264 },
+      mittel: { av1: mittelAv1, h264: mittelH264 },
+      schmal: { av1: schmalAv1, h264: schmalH264 },
+    }}
+    alt="Reinigungsmaschinen im Einsatz: Bürstenreinigung einer Photovoltaikanlage, Aufsitz-Scheuersaugmaschine und Einscheibenmaschine auf Steinboden"
+    dach="Franchise-Konzept 123Reinigung"
+    titel="Dein eigener Reinigungs&shy;betrieb <span class='nur-breit'>— </span><em>mit System dahinter.</em>"
+    unterzeile="Ein Franchise-System für spezialisierte Gebäudereinigung: Marmor, Stein, Fassade, Glas und Photovoltaik."
+    merkmale={[
+      "<span><b>Exklusiver</b> Gebiets&shy;schutz</span>",
+      "<span><b>Digitale</b> Kunden&shy;gewinnung</span>",
+      "<span><b>Unver&shy;bindlich</b> anfragen</span>",
+    ]}
+    variante="hoch"
+    unterkante="266px"
+    class="hero123--franchise"
+  >
+    <FranchiseFunnel slot="karte" />
+    <SiegelStreifen slot="unten" klassen="einstieg123-3" />
+  </Hero123>
 
-      <div class="photo">
-        <img
-          src={`${base}placeholders/franchise-hero.svg`}
-          alt="Platzhalter: Franchise-Partnerin oder -Partner im Gespräch mit einer Unternehmerin, Notebook und Unterlagen auf dem Tisch"
-          width="800" height="1000"
-        >
+  {/* „Ein Markt, der noch niemandem gehört." rückt direkt unter den Hero:
+      Überschrift links neben der Funnel-Kachel, Fließtext darunter in voller Breite. */}
+  <section class="markt-kopf reveal">
+    <div class="wrap">
+      <div class="markt-kopf-text">
+        <div class="rule"></div>
+        <p class="eyebrow">Die Idee</p>
+        <h2 class="display">Ein Markt, der noch niemandem gehört.</h2>
       </div>
     </div>
   </section>
-
-  <SiegelStreifen />
-
-  <!-- DIE IDEE -->
-  <section class="band band--grey reveal">
+  <section class="band markt-inhalt reveal">
     <div class="wrap">
-      <div class="rule"></div>
-      <p class="eyebrow">Die Idee</p>
-      <h2 class="display">Ein Markt, der noch niemandem gehört.</h2>
       <p class="lead">
         Die Gebäudereinigungsbranche in Österreich hat ein Marktvolumen von rund 1,8 Milliarden Euro. Der
         spezialisierte Bereich — Steinpflege, Denkmalreinigung, PV-Anlagenreinigung — ist dabei kaum organisiert.
@@ -116,44 +126,51 @@ const regionen = [
   <section class="band reveal">
     <div class="wrap">
       <div class="rule"></div>
+      <p class="eyebrow">Die Partner</p>
       <h2 class="display">Getragen von zwei starken Partnern</h2>
+      <p class="lead">
+        Hinter dem System stehen ein Reinigungsbetrieb mit über 104 Jahren
+        Erfahrung und ein bundesweiter Unternehmerverband.
+      </p>
 
-      <div class="fit-grid">
-        <div>
-          <h3 class="display" style="margin-bottom:14px">Langmann Facility Services</h3>
-          <ul class="mkt-list" style="grid-template-columns:1fr;margin-top:0">
-            <li>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg>
-              <p>Über 104 Jahre Familienerfahrung in der Gebäudereinigung.</p>
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg>
-              <p>Spezialisiert auf Marmor- und Steinreinigung, Fassaden, Denkmalschutz.</p>
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg>
-              <p>Zusammenarbeit mit führenden Steinherstellern und Lieferanten, Know-how für alle am Markt erhältlichen Steinarten und Feinsteinzeug.</p>
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg>
-              <p>Eigene Schulungskonzepte und technische Standards.</p>
-            </li>
+      {/*
+        Zwei Partnerkarten statt der früheren Kästchenliste: Jeder Punkt stand
+        in einem eigenen Rahmen und sah dadurch aus wie ein Eingabefeld, und
+        die kürzere Spalte wurde senkrecht zentriert — die zweite Überschrift
+        saß 72 px tiefer als die erste. Jetzt trägt eine Fläche je Partner die
+        Punkte, getrennt durch Haarlinien, beide Karten oben bündig.
+      */}
+      <div class="partner-paar">
+        <article class="partner-karte">
+          <p class="partner-rolle">Der Betrieb</p>
+          <h3 class="display">Langmann Facility Services</h3>
+          <ul class="partner-fakten">
+            <li>Über 104 Jahre Familienerfahrung in der Gebäudereinigung.</li>
+            <li>Spezialisiert auf Marmor- und Steinreinigung, Fassaden, Denkmalschutz.</li>
+            <li>Zusammenarbeit mit führenden Steinherstellern und Lieferanten — Know-how für alle am Markt erhältlichen Steinarten und Feinsteinzeug.</li>
+            <li>Eigene Schulungskonzepte und technische Standards.</li>
           </ul>
-        </div>
-        <div>
-          <h3 class="display" style="margin-bottom:14px">UnternehmerCircle Verband</h3>
-          <ul class="mkt-list" style="grid-template-columns:1fr;margin-top:0">
-            <li>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg>
-              <p>Bundesweiter Dachverband mit Landesstrukturen in jedem Bundesland.</p>
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg>
-              <p>Strategische Begleitung, Zertifizierung und Sprachrohr in die österreichische Wirtschaft.</p>
-            </li>
+        </article>
+
+        <article class="partner-karte">
+          <p class="partner-rolle">Der Verband</p>
+          <h3 class="display">UnternehmerCircle Verband</h3>
+          <ul class="partner-fakten">
+            <li>Bundesweiter Dachverband mit Landesstrukturen in jedem Bundesland.</li>
+            <li>Strategische Begleitung, Zertifizierung und Sprachrohr in die österreichische Wirtschaft.</li>
           </ul>
-        </div>
+        </article>
       </div>
+
+      {/*
+        Die Schirmherrschaften gehören inhaltlich zu den Partnern und stehen
+        darum im selben Abschnitt, ohne eigene Überschrift: acht Freisteller des
+        UnternehmerCircle-Verbands (Skill 123skills-schirmherrschaften), Köpfe
+        über gemessene Werte gleich groß und auf gleicher Höhe, der Kurzsatz
+        klappt bei Maus, Tastatur oder Tippen auf. Namen, Funktionen und Sätze
+        stehen wortgleich wie vom Verband geliefert.
+      */}
+      <SchirmherrenRaster einleitung={SCHIRM_EINLEITUNG} />
     </div>
   </section>
 
@@ -281,28 +298,5 @@ const regionen = [
     </div>
   </section>
 
-  <!-- REGION-AUSWAHL -->
-  <TileSelect
-    id="regionen"
-    heading="In welcher Region möchtest du dich bewerben?"
-    lead="Wähle ein oder mehrere Bundesländer aus — wir sagen dir, welche Region noch frei ist."
-    note="Diese Anfrage ist noch nicht verbindlich."
-    items={regionen}
-    tilesModifier="tiles--3col"
-    orderTitle="Deine Regionen"
-    emptyText="Noch keine Region ausgewählt. Tippe oben auf die Bundesländer, in denen du dich bewerben möchtest."
-    unitSingular="Region"
-    unitPlural="Regionen"
-    itemStatusText="ausgewählt"
-    idleButtonText="Region auswählen"
-    activeButtonTemplate="Diese {n} {unit} übernehmen"
-    helperText="Unverbindlich – der nächste Schritt ist das Bewerbungsformular."
-    targetSectionId="bewerbung"
-    targetFocusId="bfName"
-    targetChipsId="bewerbungChips"
-  />
-
-  <!-- BEWERBUNGSFORMULAR -->
-  <FranchiseBewerbung />
 
 </Layout>

@@ -33,3 +33,8 @@ UMBAU-BRIEFING.md
 
 # Mailversand-Zugangsdaten — nur per FTP auf den Server, nie ins Repository
 public/mail-config.php
+
+# Screenshots der Pruefprogramme (hero-pruefen, siegel-pruefen) – Arbeitsstand, nicht Teil der Seite
+logo-test/
+hero-bilder/
+pruefbilder/

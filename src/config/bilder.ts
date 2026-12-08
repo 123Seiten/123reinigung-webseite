@@ -3,12 +3,11 @@
  * eingetragen wird: Dateiname, Alt-Text, Quelle und KI-Kennzeichnung.
  *
  * Neues Bild registrieren:
- *   1. Datei ablegen — Inhaltsbild (wird von Astro optimiert) in
- *      src/assets/bilder/, Hintergrundbild (bereits web-optimiert) in
- *      public/bilder/.
+ *   1. Datei in src/assets/bilder/ ablegen — Astro optimiert sie beim Build.
  *   2. Hier einen Eintrag ergänzen (Schlüssel frei wählbar, wird beim
- *      Einbinden über <InhaltsBild eintrag="..."> bzw.
- *      <HintergrundBild eintrag="..."> referenziert).
+ *      Einbinden über <InhaltsBild eintrag="..."> referenziert).
+ *      Hero-Bilder gibt Hero123.astro direkt den Dateinamen mit; sie stehen
+ *      hier trotzdem, damit die Bildquellen im Impressum vollständig sind.
  *
  * Mehr ist nicht nötig: Alt-Text, KI-Hinweis am Bild und die
  * "Bildquellen"-Auflistung im Impressum aktualisieren sich automatisch.
@@ -79,12 +78,12 @@ export const BILDER = {
     quelle: 'Langmann Facility Services',
     kiGeneriert: false,
   },
-  // ---- Hero-Hintergrund (liegt in public/bilder/, nicht in src/assets/) ----
+  // ---- Hero-Hintergrund (von Hero123.astro über den Dateinamen geladen) ----
   // Aufnahme vom Parlamentsauftrag. Gespiegelt und aufgehellt; die abgedeckte
   // Laterne wurde entfernt und die arbeitende Person durch eine generierte
   // Person ersetzt — deshalb kiGeneriert: true.
   heroParlament: {
-    datei: 'hero-parlament-v7.webp',
+    datei: 'hero-parlament.webp',
     alt: 'Mitarbeiter im blauen Arbeitsanzug reinigt mit einem Flächenreiniger das Pflaster vor dem Parlament in Wien, im Hintergrund der Pallas-Athene-Brunnen',
     beschreibung: 'Parlament Wien — Pflasterreinigung (Hero-Bild, abgebildete Person ist aus datenschutzrechtlichen Gründen KI-generiert)',
     quelle: 'Langmann Facility Services',
@@ -100,6 +99,54 @@ export const BILDER = {
     beschreibung: 'Parlament Wien — Pflasterreinigung (Hero-Bild Hochformat, abgebildete Person ist aus datenschutzrechtlichen Gründen KI-generiert)',
     quelle: 'Langmann Facility Services',
     kiGeneriert: true,
+  },
+
+  // ---- Franchise-Hero: Standbild des Hintergrundvideos ----
+  // Erstes Einzelbild des eigenen Videos. Es wird gezeigt, solange das Video
+  // lädt, und dauerhaft bei „Bewegung reduzieren".
+
+  franchiseStand: {
+    datei: 'franchise-stand.jpg',
+    alt: 'Reinigungsmaschinen im Einsatz: Bürstenreinigung einer Photovoltaikanlage, Aufsitz-Scheuersaugmaschine und Einscheibenmaschine auf Steinboden',
+    beschreibung: 'Franchise-Seite — Standbild des Hintergrundvideos (Hochformat)',
+    quelle: 'Langmann Facility Services',
+    kiGeneriert: false,
+  },
+  franchiseStandBreit: {
+    datei: 'franchise-stand-breit.jpg',
+    alt: 'Reinigungsmaschinen im Einsatz: Bürstenreinigung einer Photovoltaikanlage, Aufsitz-Scheuersaugmaschine und Einscheibenmaschine auf Steinboden',
+    beschreibung: 'Franchise-Seite — Standbild des Hintergrundvideos (Querformat)',
+    quelle: 'Langmann Facility Services',
+    kiGeneriert: false,
+  },
+
+  // ---- Stockfotos auf den Leistungsseiten (Unsplash-Lizenz) ----
+  // Keine eigenen Aufnahmen und keine konkreten Auftraege: Sie zeigen
+  // typische Flaechen. Die Alt-Texte beschreiben darum nur, was zu sehen
+  // ist, und behaupten kein Objekt von 123Reinigung.
+  // Die Unsplash-Lizenz erlaubt die kostenlose kommerzielle Nutzung ohne
+  // Namensnennung; die Nennung hier ist freiwillig und erwuenscht.
+
+  leistungGebaeude: {
+    datei: 'gebaeudereinigung-foyer.jpg',
+    alt: 'Leeres Bürofoyer in Schwarzweiß: eine offene Treppe mit Glasgeländer, Aufzüge und ein spiegelnder Steinboden',
+    beschreibung: 'Gebäudereinigung — Bürofoyer mit Treppe und spiegelndem Boden',
+    quelle: 'Fer Troulik / Unsplash',
+    kiGeneriert: false,
+  },
+  leistungNaturstein: {
+    datei: 'naturstein-halle.jpg',
+    alt: 'Große Eingangshalle mit poliertem Natursteinboden, in dem sich Leuchten und Wände spiegeln',
+    beschreibung: 'Marmor & Naturstein — polierter Natursteinboden in einer Eingangshalle',
+    quelle: 'Andy Wang / Unsplash',
+    kiGeneriert: false,
+  },
+  leistungPflaster: {
+    datei: 'pflaster-flaeche.jpg',
+    alt: 'Nahaufnahme einer Pflasterfläche aus hellen und dunklen Betonsteinen im Reihenverband',
+    beschreibung: 'Pflasterflächen — Betonsteinpflaster im Reihenverband',
+    quelle: 'Shyam / Unsplash',
+    kiGeneriert: false,
   },
 
   // ---- Referenzobjekte: je ein Objektfoto, 1200x900 (4:3) ----
@@ -128,6 +175,67 @@ export const BILDER = {
     quelle: 'Langmann Facility Services',
     kiGeneriert: false,
   },
+
+  // ---- Schirmherrschaften des UnternehmerCircle-Verbands ----
+  // Freisteller des Verbands, dieselben Dateien wie auf 123pflege.at. Das Bauteil
+  // SchirmFoto laedt sie ueber den Dateinamen; die Eintraege hier sorgen dafuer,
+  // dass die Portraets in den Bildquellen des Impressums stehen.
+  schirmHorvath: {
+    datei: 'schirm-horvath.png',
+    alt: 'Porträt Sascha Horvath',
+    beschreibung: 'Schirmherrschaft: Porträt Sascha Horvath',
+    quelle: 'UnternehmerCircle-Verband',
+    kiGeneriert: false,
+  },
+  schirmRosinger: {
+    datei: 'schirm-rosinger.png',
+    alt: 'Porträt Alexandra Rosinger',
+    beschreibung: 'Schirmherrschaft: Porträt Alexandra Rosinger',
+    quelle: 'UnternehmerCircle-Verband',
+    kiGeneriert: false,
+  },
+  schirmStrache: {
+    datei: 'schirm-strache.png',
+    alt: 'Porträt Heinz-Christian Strache',
+    beschreibung: 'Schirmherrschaft: Porträt Heinz-Christian Strache',
+    quelle: 'UnternehmerCircle-Verband',
+    kiGeneriert: false,
+  },
+  schirmDoenmez: {
+    datei: 'schirm-doenmez.png',
+    alt: 'Porträt Efgani Dönmez',
+    beschreibung: 'Schirmherrschaft: Porträt Efgani Dönmez',
+    quelle: 'UnternehmerCircle-Verband',
+    kiGeneriert: false,
+  },
+  schirmKaltenborn: {
+    datei: 'schirm-kaltenborn.png',
+    alt: 'Porträt Monisha Kaltenborn',
+    beschreibung: 'Schirmherrschaft: Porträt Monisha Kaltenborn',
+    quelle: 'UnternehmerCircle-Verband',
+    kiGeneriert: false,
+  },
+  schirmFischl: {
+    datei: 'schirm-fischl.png',
+    alt: 'Porträt Harald Fischl',
+    beschreibung: 'Schirmherrschaft: Porträt Harald Fischl',
+    quelle: 'UnternehmerCircle-Verband',
+    kiGeneriert: false,
+  },
+  schirmGlawischnig: {
+    datei: 'schirm-glawischnig.png',
+    alt: 'Porträt Dr. Eva Glawischnig',
+    beschreibung: 'Schirmherrschaft: Porträt Dr. Eva Glawischnig',
+    quelle: 'UnternehmerCircle-Verband',
+    kiGeneriert: false,
+  },
+  schirmSchnabl: {
+    datei: 'schirm-schnabl.png',
+    alt: 'Porträt Franz Schnabl',
+    beschreibung: 'Schirmherrschaft: Porträt Franz Schnabl',
+    quelle: 'UnternehmerCircle-Verband',
+    kiGeneriert: false,
+  },
 } as const satisfies Record<string, BildEintrag>;
 
 export type BildKey = keyof typeof BILDER;
@@ -144,4 +252,7 @@ export function getBild(eintrag: BildKey): BildEintrag {
 /** Bekannte Lizenz-/Rechte-Hinweise pro Quelle für die Bildquellen-Auflistung im Impressum. */
 export const BILDQUELLEN_LIZENZ: Record<string, string> = {
   Canva: 'Canva-Inhaltslizenz',
+  'Fer Troulik / Unsplash': 'Unsplash-Lizenz',
+  'Andy Wang / Unsplash': 'Unsplash-Lizenz',
+  'Shyam / Unsplash': 'Unsplash-Lizenz',
 };

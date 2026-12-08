@@ -17,20 +17,7 @@ const {
 } = Astro.props;
 ---
 <header>
-  <div class="subheader">
-    <div class="wrap subheader-in">
-      <ul class="subheader-claim">
-        <li>Aus Leidenschaft</li>
-        <li>Österreichweit</li>
-        <li>Säurefreie Verfahren</li>
-        <li>Professionelle Ergebnisse</li>
-      </ul>
-      <p class="subheader-kontakt">
-        <span class="subheader-zeit">Mo–Do 7.30–17 Uhr · Fr 7.30–14 Uhr</span>
-        <a href="mailto:office@123reinigung.at">office@123reinigung.at</a>
-      </p>
-    </div>
-  </div>
+  <div class="lesefortschritt" aria-hidden="true"></div>
   <div class="wrap bar">
     <a class="logo" href={base}>
       <Logo />
@@ -44,8 +31,9 @@ const {
     </nav>
     <div class="header-actions">
       {!hideCta && <a class="btn btn--sm header-cta" href={ctaHref}>{ctaLabel}</a>}
-      <button class="nav-toggle" type="button" id="navToggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Menü öffnen">
+      <button class="nav-toggle" type="button" id="navToggle" aria-expanded="false" aria-controls="mobileNav">
         <span class="nav-toggle-bars" aria-hidden="true"></span>
+        <span>Menü</span>
       </button>
     </div>
   </div>
@@ -60,6 +48,15 @@ const {
 </header>
 
 <script>
+  // Beim Scrollen weicht die Linie unter der Menüleiste einem Schatten
+  (function () {
+    var kopf = document.querySelector('header');
+    if (!kopf) return;
+    function pruefen() { kopf.classList.toggle('ist-gescrollt', window.scrollY > 8); }
+    window.addEventListener('scroll', pruefen, { passive: true });
+    pruefen();
+  })();
+
   (function () {
     var toggle = document.getElementById('navToggle');
     var panel = document.getElementById('mobileNav');

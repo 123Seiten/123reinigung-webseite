@@ -1,0 +1,118 @@
+---
+/**
+ * Strichzeichnungen für die Abschnitte der Seite.
+ *
+ * Alle Symbole sitzen im selben 24er-Raster, haben dieselbe Strichstärke
+ * (1,5) und nehmen die Farbe des umgebenden Textes an (currentColor). Sie
+ * sind Information, keine Dekoration: Die drei im Abschnitt „Der Unterschied"
+ * zeigen jeweils das Verfahren, das wir NICHT anwenden — mit dem Schrägstrich
+ * als Verbot. Die vier Leistungs-Symbole zeigen die Fläche, um die es geht.
+ *
+ * Bewusst keine Icon-Bibliothek: Ein Paket brächte hunderte fremde Symbole
+ * in einer anderen Formensprache mit, und keines davon zeigt ein PV-Modul
+ * oder einen Pflasterverband.
+ */
+export interface Props {
+  name:
+    | 'kein-hochdruck'
+    | 'keine-saeure'
+    | 'musterprobe'
+    | 'gebaeude'
+    | 'photovoltaik'
+    | 'naturstein'
+    | 'pflaster';
+  /** Zieht den Verbotsstrich über das Symbol — für „kein" und „keine". */
+  verneint?: boolean;
+  class?: string;
+}
+
+const { name, verneint = false, class: klasse = '' } = Astro.props;
+---
+
+<svg
+  class={`icon ${klasse}`}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+>
+  {name === 'kein-hochdruck' && (
+    <>
+      {/* Lanze mit Griff, davor der Sprühkegel */}
+      <path d="M3 16.5 10 9.5" />
+      <path d="m5.6 13.9-2 2a1.4 1.4 0 0 0 0 2l.5.5a1.4 1.4 0 0 0 2 0l2-2" />
+      <path d="M9.2 8.3 12 5.5l6.5 6.5-2.8 2.8z" />
+      <path d="M19.5 7.5 21 6M17 5.5 17.5 3M21.5 10 23 9.5" />
+    </>
+  )}
+
+  {name === 'keine-saeure' && (
+    <>
+      {/* Tropfen über einer Fläche, die er angreift */}
+      <path d="M11 3.5c2.6 3 4 5.1 4 6.8a4 4 0 0 1-8 0c0-1.7 1.4-3.8 4-6.8Z" />
+      <path d="M3.5 18.5h17" />
+      <path d="M7 21.5c.7-1 1.4-1.6 2-1.6s1.3.6 2 1.6M15 21.5c.7-1 1.4-1.6 2-1.6" />
+    </>
+  )}
+
+  {name === 'musterprobe' && (
+    <>
+      {/* Fläche mit abgegrenztem Probefeld und Lupe darüber */}
+      <path d="M3.5 4.5h17v15h-17z" />
+      <path d="M3.5 11.5h7v8h-7z" />
+      <circle cx="15.5" cy="9.5" r="3" />
+      <path d="m17.8 11.8 2.4 2.4" />
+    </>
+  )}
+
+  {name === 'gebaeude' && (
+    <>
+      {/* Haus mit Geschossen, davor der niedrigere Trakt */}
+      <path d="M9.5 21.5v-18h11v18" />
+      <path d="M3.5 21.5v-10h6" />
+      <path d="M12.5 7.5h5M12.5 11.5h5M12.5 15.5h5" />
+      <path d="M2 21.5h20" />
+    </>
+  )}
+
+  {name === 'photovoltaik' && (
+    <>
+      {/* Modulfeld auf dem Gestell, darüber die Sonne */}
+      <path d="M4 16.5h13l2.5-7h-13z" />
+      <path d="M7.2 9.5 5.3 16.5M12 9.5l-1 7M8.1 13h11" />
+      <path d="M10.5 16.5v5M14 16.5l1 5" />
+      <circle cx="18.5" cy="4.5" r="2" />
+    </>
+  )}
+
+  {name === 'naturstein' && (
+    <>
+      {/* Steinplatte mit Maserung, Kante sichtbar */}
+      <path d="M2.5 7.5 12 3l9.5 4.5L12 12z" />
+      <path d="M21.5 7.5v5L12 17v-5M2.5 7.5v5L12 17" />
+      <path d="M6.5 6.2c2 1 3.2.3 4.6-.5 1.3-.7 2.6-.9 4.2.2" />
+    </>
+  )}
+
+  {name === 'pflaster' && (
+    <>
+      {/* Pflastersteine im Läuferverband, Fugen durchgehend */}
+      <path d="M2.5 6.5h19M2.5 12h19M2.5 17.5h19" />
+      <path d="M8 6.5V12M15 6.5V12M4.5 12v5.5M11.5 12v5.5M18.5 12v5.5" />
+      <path d="M2.5 6.5v11M21.5 6.5v11" />
+    </>
+  )}
+
+  {verneint && (
+    <>
+      {/* Zweimal derselbe Strich: der untere in der Hintergrundfarbe und
+          dicker, damit der obere auf den Linien darunter freisteht. */}
+      <path class="icon-strich-frei" d="M4 20 20 4" stroke-width="4.5" />
+      <path class="icon-strich" d="M4 20 20 4" stroke-width="1.8" />
+    </>
+  )}
+</svg>

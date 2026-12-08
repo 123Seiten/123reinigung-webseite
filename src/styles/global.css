@@ -12,19 +12,18 @@
   --grey-150:#e9ebed;
   --grey-100:#f3f4f5;
   --white:#ffffff;
-  --wrap:1120px;
+  --wrap:1200px;
   --rand:24px;
   --r:4px;
 }
 
 @media(min-width:600px){
-  :root{--rand:32px}
-}
+  :root{--rand:32px}}
 
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{
-  font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  font-family:var(--f-text,'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif);
   color:var(--ink);
   background:var(--white);
   line-height:1.6;
@@ -35,7 +34,7 @@ img{max-width:100%;display:block}
 
 /* ---------- Typo ---------- */
 .display{
-  font-family:'Big Shoulders Display','Inter',sans-serif;
+  font-family:var(--f-head,'Big Shoulders Display','Inter',sans-serif);
   text-transform:uppercase;
   font-weight:700;
   line-height:.95;
@@ -62,37 +61,54 @@ h3.display{font-size:clamp(1.35rem,2.4vw,1.7rem)}
 .rule{width:56px;height:4px;background:var(--brand);margin-bottom:1.5rem}
 .rule.on-dark{background:var(--brand)}
 
-/* ---------- Header ---------- */
+/* ---------- Header ----------
+   Masse von 123pflege.at (Vorlage kopfleiste.css aus 123skill-hero):
+   Leiste 84px, bis 599px 68px, Logo so hoch wie die Leiste, Menue ab 1000px.
+   Beim Scrollen weicht die Linie einem Schatten in der Markenfarbe. */
 header{
-  position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);
-  backdrop-filter:blur(8px);border-bottom:4px solid var(--brand);
+  position:sticky;top:0;z-index:60;background:rgba(255,255,255,.96);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid color-mix(in srgb,var(--brand) 15%,var(--white));
+  transition:box-shadow .2s ease,border-color .2s ease;
 }
-.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:74px;padding-block:20px}
+header.ist-gescrollt{border-bottom-color:transparent;box-shadow:0 8px 20px -14px rgba(0,113,188,.35)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:84px}
 .logo{display:flex;align-items:center;text-decoration:none;color:var(--ink);min-width:0;flex-shrink:1}
-.logo-img{height:44px;width:auto;max-width:100%;display:block}
-@media(min-width:480px){.logo-img{height:70px}}
-.nav{display:none;gap:30px;align-items:center}
-.nav a{color:var(--grey-700);text-decoration:none;font-size:.9rem;font-weight:500}
-.nav a:hover{color:var(--brand)}
+.logo picture{display:block;min-width:0}
+/* Der Schriftzug sitzt in der Logodatei nicht mittig: Seine optische Mitte
+   (Oberkante der Versalien bis Grundlinie) liegt bei 61,6 % der Bildhoehe,
+   weil der Tropfen oben weiter hinausragt als unten. Mittig ausgerichtet
+   stuende der Schriftzug darum sichtbar zu tief in der Leiste. Das Logo wird
+   deshalb um 0,116 x Logohoehe angehoben – dann liegt der Schriftzug genau
+   auf der Mittellinie der Leiste. Aendert sich die Logodatei, neu messen. */
+.logo-img{
+  height:var(--logo-h,56px);width:auto;max-width:100%;display:block;
+  object-fit:contain;object-position:left;
+  transform:translateY(calc(var(--logo-h,56px) * -0.021));
+}
+@media(max-width:599px){.bar{min-height:68px;gap:12px}.logo{--logo-h:46px}}
+.nav{display:none;align-items:center}
+.nav a{text-decoration:none}
 .nav a.nav-partner-link{
   color:var(--grey-500);margin-left:4px;padding-left:26px;border-left:1px solid var(--grey-300);
 }
 .nav a.nav-partner-link:hover{color:var(--brand)}
-@media(min-width:920px){.nav{display:flex}}
+@media(min-width:1000px){.nav{display:flex}}
 
 /* ---------- Header actions / mobile menu ---------- */
 .header-actions{display:flex;align-items:center;gap:14px}
 .header-actions .header-cta{display:none}
-@media(min-width:920px){.header-actions .header-cta{display:inline-flex}}
+@media(min-width:1000px){.header-actions .header-cta{display:inline-flex}}
 
 .nav-toggle{
-  display:flex;align-items:center;justify-content:center;
-  width:40px;height:40px;padding:0;border:1.5px solid var(--grey-300);
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  height:48px;padding:0 16px;border:1.5px solid color-mix(in srgb,var(--brand) 15%,var(--white));
   background:var(--white);border-radius:var(--r);cursor:pointer;flex:0 0 auto;
+  font:500 1rem var(--f-text,'Inter',sans-serif);color:var(--ink);
 }
 .nav-toggle:hover{border-color:var(--brand)}
 .nav-toggle:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-@media(min-width:920px){.nav-toggle{display:none}}
+@media(min-width:1000px){.nav-toggle{display:none}}
 
 .nav-toggle-bars,
 .nav-toggle-bars::before,
@@ -109,24 +125,37 @@ header{
 
 .mobile-nav{
   display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;
-  background:rgba(255,255,255,.98);backdrop-filter:blur(8px);
-  border-bottom:1px solid var(--grey-150);box-shadow:0 16px 30px -20px rgba(0,0,0,.35);
+  background:var(--white);padding:8px 0 16px;
+  border-bottom:1px solid color-mix(in srgb,var(--brand) 15%,var(--white));
+  box-shadow:0 16px 30px -20px rgba(0,0,0,.35);
 }
 .mobile-nav.is-open{display:flex}
 .mobile-nav a{
-  padding:16px 24px;color:var(--grey-700);text-decoration:none;
-  font-size:.98rem;font-weight:500;border-top:1px solid var(--grey-150);
+  padding:15px 24px;color:var(--ink);text-decoration:none;
+  font-size:1.15rem;font-weight:400;border-top:1px solid var(--brand-tint);
 }
 .mobile-nav a:first-child{border-top:0}
 .mobile-nav a:hover{color:var(--brand);background:var(--grey-100)}
-.mobile-nav a.mobile-nav-partner-link{color:var(--grey-500);font-size:.9rem}
+.mobile-nav a.mobile-nav-partner-link{color:var(--grey-500);font-size:1rem}
 .mobile-nav a.mobile-nav-partner-link:hover{color:var(--brand)}
 .mobile-nav a.mobile-nav-cta{
-  color:var(--white);background:var(--brand);text-align:center;font-weight:600;
-  margin:12px 24px 16px;padding:14px 20px;border-radius:var(--r);border-top:0;
+  color:var(--white);background:var(--brand);text-align:center;font-weight:500;font-size:1rem;
+  margin:12px 24px 0;padding:14px 20px;border-radius:var(--r);border-top:0;
 }
 .mobile-nav a.mobile-nav-cta:hover{background:var(--brand-dark);color:var(--white)}
-@media(min-width:920px){.mobile-nav{display:none!important}}
+@media(min-width:1000px){.mobile-nav{display:none!important}}
+
+@media(min-width:1000px){
+  .nav{gap:32px}
+  .nav a{position:relative;padding:8px 0;color:var(--ink);font-size:1.05rem;font-weight:400}
+  .nav a:hover{color:var(--brand)}
+  .nav a::after{
+    content:"";position:absolute;left:0;right:0;bottom:2px;height:2px;border-radius:2px;
+    background:var(--brand);transform:scaleX(0);transform-origin:left;transition:transform .2s ease;
+  }
+  .nav a:hover::after,.nav a:focus-visible::after{transform:scaleX(1)}
+  .header-actions .header-cta{min-height:48px;padding:10px 22px;font-size:1rem;font-weight:500}}
+@media(prefers-reduced-motion:reduce){ header,.nav a::after{transition:none}}
 
 /* ---------- Buttons ---------- */
 .btn{
@@ -134,19 +163,15 @@ header{
   background:var(--brand);color:var(--white);text-decoration:none;
   font-weight:600;font-size:1rem;padding:16px 30px;border:0;border-radius:var(--r);
   cursor:pointer;transition:background .16s ease,transform .16s ease;
-  font-family:'Inter',sans-serif;line-height:1.2;
+  font-family:var(--f-text,'Inter',sans-serif);line-height:1.2;
 }
 .btn:hover{background:var(--brand-dark)}
 .btn:active{transform:translateY(1px)}
 .btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .btn--sm{padding:11px 20px;font-size:.9rem}
-.btn--ghost{background:transparent;color:var(--white);border:1.5px solid rgba(255,255,255,.45)}
-.btn--ghost:hover{background:rgba(255,255,255,.12)}
 .btn--outline{background:transparent;color:var(--ink);border:1.5px solid var(--grey-300)}
 .btn--outline:hover{border-color:var(--brand);color:var(--brand);background:transparent}
 .btn[disabled]{background:var(--grey-300);color:var(--grey-500);cursor:not-allowed}
-.btn-note{font-size:.82rem;color:var(--grey-500);margin-top:14px}
-.band--dark .btn-note{color:#9aa0a6}
 
 /* ---------- Hero ---------- */
 .hero{padding:clamp(48px,7vw,88px) 0 clamp(48px,7vw,80px);background:var(--white);position:relative;overflow:hidden}
@@ -154,10 +179,6 @@ header{
   content:"";position:absolute;right:-160px;top:-120px;width:520px;height:520px;
   border:90px solid var(--brand-tint);border-radius:50%;z-index:0;
 }
-.hero:has(.hero-bg-layer)::after{content:none}
-.hero .hero-bg-layer{position:absolute;inset:0;z-index:0}
-.hero-bg-layer img{width:100%;height:100%;object-fit:cover}
-.hero-bg-overlay{position:absolute;inset:0;z-index:0;background:rgba(255,255,255,.86)}
 .hero .wrap{position:relative;z-index:1}
 .hero-content{max-width:640px}
 .hero--schmal{padding:clamp(40px,6vw,64px) 0 clamp(28px,4vw,40px)}
@@ -180,66 +201,17 @@ header{
   text-align:center;
 }
 @media (max-width:480px){
-  .video-hoch{max-width:100%}
-}
+  .video-hoch{max-width:100%}}
 
 /* ---------- Leistungsseiten: Fließtext ---------- */
 .prose{max-width:70ch;margin-top:22px}
 .prose p{color:var(--grey-700);font-size:.97rem;line-height:1.75}
 .prose p + p{margin-top:14px}
 .prose strong{color:var(--ink)}
-.hero-grid{display:grid;gap:44px;align-items:center}
-@media(min-width:900px){.hero-grid{grid-template-columns:1.15fr .85fr;gap:56px}}
 .hero h1{margin-bottom:1.4rem}
 .hero h1 em{font-style:normal;color:var(--brand)}
 .hero-sub{font-size:clamp(1.05rem,1.8vw,1.3rem);color:var(--grey-700);max-width:54ch;margin-bottom:2rem}
 .hero-cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
-.hero-facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
-.fact{
-  font-size:.82rem;font-weight:500;color:var(--grey-700);
-  border:1px solid var(--grey-300);border-radius:100px;padding:7px 15px;background:var(--white);
-}
-.fact b{color:var(--brand);font-weight:700}
-
-/* Hero visual: Kostenblatt */
-.sheet{
-  background:var(--white);border:1px solid var(--grey-300);
-  box-shadow:0 20px 50px -28px rgba(0,0,0,.4);padding:26px 24px 22px;
-}
-.sheet-head{
-  display:flex;justify-content:space-between;align-items:baseline;
-  border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:6px;
-}
-.sheet-head span{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--grey-500);font-weight:600}
-.sheet-head strong{font-family:'Big Shoulders Display','Inter',sans-serif;text-transform:uppercase;font-size:1.25rem;font-weight:700}
-.row{display:flex;align-items:baseline;gap:8px;padding:9px 0;font-size:.9rem}
-.row + .row{border-top:1px dotted var(--grey-300)}
-.row .k{color:var(--grey-700)}
-.row .dots{flex:1;border-bottom:1px dotted var(--grey-300);transform:translateY(-4px)}
-.row .v{font-variant-numeric:tabular-nums;font-weight:600;color:var(--grey-500);text-decoration:line-through}
-.row .v2{font-variant-numeric:tabular-nums;font-weight:700;color:var(--brand)}
-.sheet-total{
-  margin-top:14px;background:var(--ink);color:var(--white);
-  padding:14px 16px;display:flex;justify-content:space-between;align-items:center;
-}
-.sheet-total span{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#b9bec3;font-weight:600}
-.sheet-total strong{font-family:'Big Shoulders Display','Inter',sans-serif;font-size:1.9rem;font-weight:800;color:var(--brand-on-dark);font-variant-numeric:tabular-nums;line-height:1}
-.sheet-foot{font-size:.7rem;color:var(--grey-500);margin-top:10px;text-align:right}
-
-/* ---------- Trust bar ---------- */
-.trust{border-top:1px solid var(--grey-150);border-bottom:1px solid var(--grey-150);background:var(--grey-100)}
-.trust-in{display:flex;flex-wrap:wrap;gap:14px 34px;align-items:center;justify-content:center;padding-block:18px}
-.trust-in div{display:flex;align-items:center;gap:9px;font-size:.83rem;color:var(--grey-700);font-weight:500}
-.trust-in svg{width:17px;height:17px;flex:0 0 auto;color:var(--brand)}
-
-/* ---------- Problem ---------- */
-.pain{display:grid;gap:14px;margin-top:34px}
-@media(min-width:760px){.pain{grid-template-columns:1fr 1fr;gap:16px 28px}}
-.pain li{list-style:none;display:flex;gap:14px;background:var(--white);border:1px solid var(--grey-150);padding:20px 22px}
-.pain li b{font-family:'Big Shoulders Display','Inter',sans-serif;font-size:1.5rem;color:var(--grey-300);line-height:1;flex:0 0 auto;font-weight:700}
-.pain li p{font-size:.96rem;color:var(--grey-700)}
-.bridge{margin-top:34px;font-family:'Big Shoulders Display','Inter',sans-serif;text-transform:uppercase;font-size:clamp(1.5rem,3vw,2.1rem);font-weight:700;line-height:1.05}
-.bridge em{font-style:normal;color:var(--brand)}
 
 /* ---------- Prinzipien (Problem.astro) ---------- */
 .principles{display:grid;gap:16px;margin-top:34px}
@@ -254,62 +226,12 @@ header{
 @media(min-width:1000px){.steps{grid-template-columns:repeat(4,1fr)}}
 .step{background:var(--ink);padding:32px 28px 34px}
 .step-n{
-  font-family:'Big Shoulders Display','Inter',sans-serif;font-size:3.4rem;font-weight:800;
+  font-family:var(--f-head,'Big Shoulders Display','Inter',sans-serif);font-size:3.4rem;font-weight:800;
   color:var(--brand);line-height:.8;margin-bottom:18px;display:block;
 }
 .step h3{margin-bottom:10px;color:var(--white)}
 .step p{color:#b9bec3;font-size:.96rem}
-.steps-note{
-  margin-top:34px;border-left:3px solid var(--brand);padding:4px 0 4px 20px;
-  color:#d3d7da;font-size:1rem;max-width:60ch;
-}
-.steps-note b{color:var(--white)}
-
-/* ---------- Bereiche / Anfrage-Zusammenfassung ---------- */
-.areas-head{max-width:60ch}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:34px}
-@media(min-width:960px){.tiles.tiles--3col{grid-template-columns:repeat(3,1fr)}}
-.tile{
-  position:relative;background:var(--white);border:1.5px solid var(--grey-300);
-  padding:20px 16px 18px;text-align:left;cursor:pointer;font-family:inherit;
-  font-size:.94rem;font-weight:600;color:var(--ink);line-height:1.3;
-  transition:border-color .14s ease,background .14s ease,box-shadow .14s ease;
-}
-.tile small{display:block;font-weight:400;font-size:.78rem;color:var(--grey-500);margin-top:5px;line-height:1.4}
-.tile:hover{border-color:var(--brand)}
-.tile:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.tile[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-tint);box-shadow:inset 0 0 0 1px var(--brand)}
-.tick{
-  position:absolute;top:11px;right:11px;width:19px;height:19px;border-radius:50%;
-  background:var(--brand);color:#fff;display:none;align-items:center;justify-content:center;
-}
-.tile[aria-pressed="true"] .tick{display:flex}
-.tick svg{width:11px;height:11px}
-
-/* Anfrage-Zusammenfassung ("order") */
-.order{
-  margin-top:34px;background:var(--white);border:1px solid var(--grey-300);
-  display:grid;gap:0;
-}
-@media(min-width:860px){.order{grid-template-columns:1.25fr .75fr}}
-.order-list{padding:26px 26px 24px}
-.order-head{
-  display:flex;justify-content:space-between;align-items:baseline;
-  border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:4px;
-}
-.order-head strong{font-family:'Big Shoulders Display','Inter',sans-serif;text-transform:uppercase;font-size:1.3rem;font-weight:700}
-.order-head span{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--grey-500);font-weight:600}
-.order-items{list-style:none}
-.order-items li{display:flex;align-items:baseline;gap:8px;padding:10px 0;font-size:.93rem;animation:slide .22s ease}
-.order-items li + li{border-top:1px dotted var(--grey-300)}
-.order-items .dots{flex:1;border-bottom:1px dotted var(--grey-300);transform:translateY(-4px)}
-.order-items .st{font-size:.78rem;font-weight:600;color:var(--brand);letter-spacing:.06em;text-transform:uppercase}
 @keyframes slide{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-.order-empty{padding:16px 0 6px;color:var(--grey-500);font-size:.93rem}
-.order-act{background:var(--grey-100);padding:26px;display:flex;flex-direction:column;justify-content:center;gap:12px;border-top:1px solid var(--grey-300)}
-@media(min-width:860px){.order-act{border-top:0;border-left:1px solid var(--grey-300)}}
-.order-count{font-family:'Big Shoulders Display','Inter',sans-serif;font-size:3rem;font-weight:800;line-height:.85;color:var(--ink)}
-.order-count small{display:block;font-family:'Inter',sans-serif;font-size:.78rem;font-weight:500;color:var(--grey-500);letter-spacing:.03em;text-transform:none;margin-top:8px;line-height:1.4}
 
 /* ---------- Leistungen (Homepage-Teaser) ---------- */
 .leistungen-grid{display:grid;gap:16px;margin-top:34px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
@@ -323,34 +245,20 @@ header{
 .leistungen-note a:hover{text-decoration:underline}
 
 /* ---------- Kosten ---------- */
-.price-claim{font-family:'Big Shoulders Display','Inter',sans-serif;text-transform:uppercase;font-weight:800;font-size:clamp(2.4rem,7vw,4.6rem);line-height:.92;margin-bottom:1.6rem}
+.price-claim{font-family:var(--f-head,'Big Shoulders Display','Inter',sans-serif);text-transform:uppercase;font-weight:800;font-size:clamp(2.4rem,7vw,4.6rem);line-height:.92;margin-bottom:1.6rem}
 .calc{display:grid;gap:2px;margin-top:40px;background:rgba(255,255,255,.28)}
 @media(min-width:720px){.calc{grid-template-columns:repeat(3,1fr)}}
 .calc div{background:var(--brand);padding:24px 22px}
 .calc .lbl{font-size:.72rem;letter-spacing:.13em;text-transform:uppercase;font-weight:600;color:rgba(255,255,255,.8);margin-bottom:8px}
-.calc .val{font-family:'Big Shoulders Display','Inter',sans-serif;font-size:2.5rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.calc .val{font-family:var(--f-head,'Big Shoulders Display','Inter',sans-serif);font-size:2.5rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 .calc .hint{font-size:.82rem;color:rgba(255,255,255,.82);margin-top:6px}
 .calc div.keep{background:var(--white);color:var(--ink)}
 .calc div.keep .lbl{color:var(--brand)}
 .calc div.keep .hint{color:var(--grey-500)}
-.calc-note{font-size:.83rem;color:rgba(255,255,255,.82);margin-top:16px}
 
 /* ---------- Partner ---------- */
 .partner{display:grid;gap:34px;align-items:start;margin-top:38px}
 @media(min-width:860px){.partner{grid-template-columns:.9fr 1.1fr;gap:48px}}
-.pcard{background:var(--white);border:1px solid var(--grey-300);padding:26px}
-.pavatar{width:104px;height:104px;border-radius:50%;background:var(--grey-150);border:3px solid var(--brand);display:flex;align-items:center;justify-content:center;color:var(--grey-500);font-size:.68rem;text-align:center;line-height:1.3;margin-bottom:18px;padding:8px}
-.pcard h3{margin-bottom:4px}
-.pcard .role{font-size:.83rem;color:var(--brand);font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-bottom:14px}
-.pcard p{font-size:.95rem;color:var(--grey-700)}
-.assure{display:grid;gap:16px}
-.assure li{list-style:none;display:flex;gap:14px;align-items:flex-start}
-.assure svg{width:22px;height:22px;flex:0 0 auto;color:var(--brand);margin-top:2px}
-.assure b{display:block;margin-bottom:3px}
-.assure p{font-size:.93rem;color:var(--grey-700)}
-.seal{display:flex;gap:16px;align-items:center;margin-top:26px;background:var(--grey-100);border:1px solid var(--grey-150);padding:18px 20px}
-.seal-badge{width:62px;height:62px;border-radius:50%;border:2px solid var(--grey-300);display:flex;align-items:center;justify-content:center;font-size:.56rem;text-align:center;color:var(--grey-500);flex:0 0 auto;line-height:1.2;padding:6px;background:var(--white)}
-.seal p{font-size:.87rem;color:var(--grey-700)}
 
 /* ---------- Cases (Fallbeispiele) ---------- */
 .cases{display:grid;gap:16px;margin-top:38px}
@@ -379,8 +287,7 @@ header{
 .vn-toggle{margin-top:24px}
 
 @media (prefers-reduced-motion: reduce){
-  .vn .vn-vorher,.vn .vn-nachher,.vn-punkt{transition:none}
-}
+  .vn .vn-vorher,.vn .vn-nachher,.vn-punkt{transition:none}}
 
 /* ---------- FAQ ---------- */
 .faq{margin-top:38px;border-top:1px solid var(--grey-300);max-width:840px}
@@ -421,6 +328,12 @@ select,textarea{
 }
 select:focus,textarea:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-tint)}
 textarea{resize:vertical;min-height:110px}
+/* Am Handy mindestens 16 px in jedem Eingabefeld. Darunter zoomt iOS Safari
+   beim Antippen in das Feld hinein, die Seite verschiebt sich und der Rest
+   des Formulars rutscht aus dem Bild. */
+@media (max-width:599px){
+  input,select,textarea{font-size:16px}
+}
 .upload{
   position:relative;border:1.5px dashed var(--grey-300);border-radius:var(--r);
   padding:22px 18px;text-align:center;background:var(--grey-100);
@@ -451,10 +364,6 @@ textarea{resize:vertical;min-height:110px}
 .reasons svg{width:20px;height:20px;color:var(--brand);flex:0 0 auto;margin-top:3px}
 .reasons b{display:block;font-size:.98rem}
 .reasons p{font-size:.9rem;color:#b9bec3}
-
-/* Terminstufe */
-.slotgrid{display:grid;gap:10px;margin:22px 0 6px}
-@media(min-width:520px){.slotgrid{grid-template-columns:1fr 1fr}}
 .slot{
   border:1.5px solid var(--grey-300);background:var(--white);padding:15px 16px;
   text-align:left;cursor:pointer;font-family:inherit;font-size:.93rem;font-weight:600;color:var(--ink);
@@ -462,15 +371,6 @@ textarea{resize:vertical;min-height:110px}
 .slot small{display:block;font-weight:400;color:var(--grey-500);font-size:.8rem;margin-top:3px}
 .slot:hover{border-color:var(--brand)}
 .slot[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-tint)}
-
-.radio-slot{
-  position:relative;display:block;border:1.5px solid var(--grey-300);background:var(--white);
-  padding:15px 16px;cursor:pointer;font-family:inherit;font-size:.93rem;font-weight:600;color:var(--ink);
-}
-.radio-slot input{position:absolute;opacity:0;width:1px;height:1px}
-.radio-slot:hover{border-color:var(--brand)}
-.radio-slot:has(input:checked){border-color:var(--brand);background:var(--brand-tint)}
-.radio-slot:has(input:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
 .stage-title{margin-bottom:6px}
 .done{text-align:center;padding:12px 0 4px}
 .done-ring{width:64px;height:64px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
@@ -506,9 +406,11 @@ textarea{resize:vertical;min-height:110px}
 footer{background:var(--ink);color:#9aa0a6;padding:56px 0 34px;font-size:.88rem}
 .fgrid{display:grid;gap:30px}
 @media(min-width:760px){.fgrid{grid-template-columns:1.4fr 1fr 1fr}}
-footer h4{font-family:'Big Shoulders Display','Inter',sans-serif;text-transform:uppercase;color:var(--white);font-size:1.05rem;letter-spacing:.05em;margin-bottom:14px;font-weight:700}
+footer h3{font-family:var(--f-head,'Big Shoulders Display','Inter',sans-serif);text-transform:uppercase;color:var(--white);font-size:1.05rem;letter-spacing:.05em;margin-bottom:14px;font-weight:700}
 footer p{margin-bottom:4px}
 footer a{color:#9aa0a6;text-decoration:underline;text-underline-offset:2px;display:block;padding:4px 0}
+/* Daumenmaß: am Handy sind die Fußzeilen-Links mindestens 44 px hoch */
+@media(max-width:599px){footer a{padding:11px 0}}
 footer a:hover{color:var(--brand)}
 .franchise-link{border:1px solid #33383c;padding:18px 20px;margin-top:26px}
 .franchise-link b{color:var(--white)}
@@ -519,7 +421,7 @@ footer a:hover{color:var(--brand)}
 }
 /* ---------- Rechtstexte (Impressum etc.) ---------- */
 .legal{max-width:70ch;margin-top:38px;display:flex;flex-direction:column;gap:32px}
-.legal-section h3{margin-bottom:10px}
+.legal-section h2{margin-bottom:10px}
 .legal-section p{color:var(--grey-700);font-size:.97rem;line-height:1.7}
 .legal-section p + p{margin-top:10px}
 .legal-section ul{margin:10px 0 0 20px}
@@ -527,11 +429,6 @@ footer a:hover{color:var(--brand)}
 .legal-section li + li{margin-top:4px}
 .legal-section a{color:var(--brand);text-decoration:underline}
 .legal-section a:hover{color:var(--brand-dark)}
-
-/* ---------- Franchise-Seite ---------- */
-.photo{border:1px solid var(--grey-300);overflow:hidden;line-height:0}
-.photo img{width:100%;height:auto;display:block}
-.photo--dark{border-color:#3a3f43}
 
 .mkt-list{display:grid;gap:14px;margin-top:34px}
 @media(min-width:760px){.mkt-list{grid-template-columns:1fr 1fr;gap:14px 24px}}
@@ -548,7 +445,7 @@ footer a:hover{color:var(--brand)}
 @media(min-width:960px){.pillars{grid-template-columns:repeat(3,1fr)}}
 .pillar{background:var(--ink);padding:28px 26px 30px}
 .pillar-n{
-  font-family:'Big Shoulders Display','Inter',sans-serif;font-size:2.6rem;font-weight:800;
+  font-family:var(--f-head,'Big Shoulders Display','Inter',sans-serif);font-size:2.6rem;font-weight:800;
   color:var(--brand);line-height:.8;margin-bottom:14px;display:block;
 }
 .pillar h3{margin-bottom:8px;color:var(--white)}
@@ -572,12 +469,8 @@ footer a:hover{color:var(--brand)}
 @media(min-width:720px){.terms{grid-template-columns:repeat(3,1fr)}}
 .terms div{background:var(--white);padding:22px}
 .terms .lbl{font-size:.72rem;letter-spacing:.13em;text-transform:uppercase;font-weight:600;color:var(--grey-500);margin-bottom:8px}
-.terms .val{font-family:'Big Shoulders Display','Inter',sans-serif;font-size:1.7rem;font-weight:800;color:var(--brand);line-height:1}
+.terms .val{font-family:var(--f-head,'Big Shoulders Display','Inter',sans-serif);font-size:1.7rem;font-weight:800;color:var(--brand);line-height:1}
 .terms-note{margin-top:24px;font-size:.9rem;color:var(--grey-700);max-width:70ch}
-
-.close-grid{display:grid;gap:34px;margin-top:38px;align-items:center}
-@media(min-width:860px){.close-grid{grid-template-columns:1fr 1fr;gap:48px}}
-.close-cta{margin-top:38px}
 
 /* ---------- Erfolgsrechnung-Tabelle (franchise.astro) ---------- */
 .ledger{margin-top:20px;border:1px solid var(--grey-300);background:var(--white)}
@@ -587,7 +480,7 @@ footer a:hover{color:var(--brand)}
 .ledger-row.total{background:var(--ink);color:var(--white);font-weight:700;border-top:2px solid var(--ink)}
 .ledger-disclaimer{margin-top:14px;font-size:.85rem;color:var(--grey-700);max-width:70ch}
 
-/* ---------- Bild-Infrastruktur (InhaltsBild / HintergrundBild) ---------- */
+/* ---------- Bild-Infrastruktur (InhaltsBild.astro) ---------- */
 .bild-wrap{position:relative;display:block;line-height:0}
 .bild-wrap img{width:100%;height:auto;display:block}
 .bild-ki-badge{
@@ -601,8 +494,7 @@ footer a:hover{color:var(--brand)}
 .reveal{opacity:0;transform:translateY(24px);transition:opacity .6s ease-out,transform .6s ease-out}
 .reveal.is-visible{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){
-  .reveal{opacity:1!important;transform:none!important;transition:none!important}
-}
+  .reveal{opacity:1!important;transform:none!important;transition:none!important}}
 
 /* ---------- Sticky mobile CTA ---------- */
 .sticky{
@@ -613,122 +505,17 @@ footer a:hover{color:var(--brand)}
 }
 .sticky.is-visible{transform:translateY(0)}
 .sticky .btn{width:100%}
-@media(min-width:900px){.sticky{display:none}}
+/* Solange die Funnel-Karte im Bild ist, verschwindet die seitenweite CTA-Leiste:
+   Sie führt ohnehin nur zu genau dieser Karte und läge sonst über dem
+   „Weiter"-Knopf, der am Handy unten klebt. */
+.sticky.is-weg{transform:translateY(110%)}
+@media(min-width:1000px){.sticky{display:none}}
 @media(prefers-reduced-motion:reduce){.sticky{transition:none}}
-@media(max-width:899px){body{padding-bottom:78px}}
+@media(max-width:999px){body{padding-bottom:78px}}
 
 @media(prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
-  html{scroll-behavior:auto}
-}
-
-/* =====================================================================
-   Schwarzer Subheader
-   ===================================================================== */
-.subheader{background:var(--ink);color:#e6e8ea}
-.subheader-in{
-  display:flex;align-items:center;justify-content:space-between;
-  gap:24px;min-height:40px;
-  font-size:.82rem;line-height:1.3;
-}
-.subheader-claim{color:#e6e8ea}
-.subheader-kontakt{display:flex;align-items:center;gap:26px;white-space:nowrap}
-.subheader-zeit{color:#9aa0a6}
-.subheader-kontakt a{color:var(--white);text-decoration:none;font-weight:600}
-.subheader-kontakt a:hover{color:var(--brand-on-dark)}
-
-/* =====================================================================
-   Hero mit Foto-Hintergrund
-   ===================================================================== */
-.hero--foto{
-  background:var(--ink);
-  /* rund 15% flacher als der bisherige Hero; der groessere Abzug liegt
-     unten, weil unter dem CTA der meiste Leerraum stand */
-  padding:clamp(72px,9.5vw,118px) 0 clamp(44px,6vw,68px);
-}
-.hero--foto::after{content:none}
-
-.hero--foto .hero-bg-layer{position:absolute;inset:0;z-index:0}
-.hero--foto .hero-bg-layer .bild-wrap,
-.hero--foto .hero-bg-layer picture{display:block;width:100%;height:100%}
-.hero--foto .hero-bg-layer img{
-  width:100%;height:100%;
-  object-fit:cover;
-  /* 72% horizontal haelt den Mitarbeiter im Bild.
-     68% vertikal zieht das Motiv nach oben, damit er im flacheren Hero
-     nicht an den unteren Rand rutscht. */
-  object-position:72% 68%;
-  display:block;
-}
-
-/* Verlauf links dunkel fuer den Text, rechts offen fuer den Mitarbeiter.
-   Urspruenglich gemessen bei 5,5:1 (WCAG AA ab 4,5); auf Wunsch um 5
-   Prozentpunkte Deckkraft aufgehellt, damit das Dunkelblau des Akzentworts
-   besser zur Geltung kommt — Kontrast fuer den weissen Text bleibt erhalten. */
-.hero--foto .hero-overlay{
-  position:absolute;inset:0;z-index:0;
-  background:linear-gradient(100deg,
-    rgba(0,0,0,.73)  0%,
-    rgba(0,0,0,.67) 28%,
-    rgba(0,0,0,.50) 52%,
-    rgba(0,0,0,.25) 74%,
-    rgba(0,0,0,.17) 100%);
-}
-
-.hero--foto .hero-content{max-width:640px}
-.hero--foto h1{color:var(--white)}
-.hero-akzent{color:var(--brand)}
-.hero-sub--hell{color:#eceff2}
-
-/* Eyebrow in Weiss, NICHT in --brand-on-dark (#29ABE2): dieses Blau kommt
-   auf dem abgedunkelten Foto nur auf rund 2,1:1 und faellt durch WCAG AA. */
-.eyebrow--hero{color:var(--white)}
-
-/* KI-Hinweis am Bild ausblenden — die Kennzeichnung steht im Impressum.
-   WICHTIG: kiGeneriert bleibt in bilder.ts auf true. Nur dieses Flag erzeugt
-   auch den Eintrag in der Bildquellen-Auflistung des Impressums. Auf false
-   setzen wuerde die Kennzeichnung vollstaendig entfernen. */
-.hero--foto .hero-bg-layer .bild-ki-badge{display:none}
-
-/* ---- Hero unter 820px: Hochformat, Text senkrecht mittig ---- */
-@media(max-width:819px){
-  /* Der Text sitzt mittig, also liegt auch die staerkste Abdunklung in der
-     Mitte und laeuft nach oben und unten aus. Gemessen am Hochformat-Bild:
-     ueber die gesamte Textzone bleibt weisse Schrift bei mindestens 5,8:1. */
-  .hero--foto .hero-overlay{
-    background:linear-gradient(180deg,
-      rgba(0,0,0,.57)  0%,
-      rgba(0,0,0,.63) 20%,
-      rgba(0,0,0,.61) 50%,
-      rgba(0,0,0,.51) 78%,
-      rgba(0,0,0,.31) 100%);
-  }
-
-  /* Hochformat: mittig ist richtig, der Mitarbeiter steht in der Bildmitte */
-  .hero--foto .hero-bg-layer img{object-position:center}
-
-  /* Oben deutlich knapper als unten (auf Wunsch, siehe Screenshot-Markierung) —
-     der Textblock steht dadurch nicht mehr exakt senkrecht mittig im Foto. */
-  .hero--foto{padding:clamp(28px,9vw,52px) 0 clamp(88px,31vw,140px)}
-
-  /* Eyebrow auf eine Zeile ueber die volle Breite.
-     2,95vw statt fester Groesse: Schrift und Laufweite wachsen mit dem
-     Viewport, damit die Zeile auch auf 320px nicht umbricht. */
-  .eyebrow--hero{
-    font-size:clamp(.55rem,2.95vw,.78rem);
-    letter-spacing:.12em;
-  }
-
-  /* Subline groesser — das Hochformat gibt die Hoehe her */
-  .hero-sub--hell{
-    font-size:clamp(1.05rem,4.85vw,1.2rem);
-    line-height:1.5;
-  }
-
-  /* CTA ueber die volle Breite, Beschriftung mittig */
-  .hero--foto .hero-cta{display:block}
-  .hero--foto .hero-cta .btn{display:block;width:100%;text-align:center}
-}
+  html{scroll-behavior:auto}}
 
 /* =====================================================================
    Referenzsektion (blauer Grund)
@@ -744,8 +531,7 @@ footer a:hover{color:var(--brand)}
   justify-content:center;
 }
 @media(min-width:820px){
-  .refs{grid-template-columns:repeat(auto-fit,minmax(0,340px))}
-}
+  .refs{grid-template-columns:repeat(auto-fit,minmax(0,340px))}}
 
 .ref-bild{
   aspect-ratio:4/3;
@@ -763,7 +549,7 @@ footer a:hover{color:var(--brand)}
   display:block;
 }
 .ref-objekt{
-  font-family:'Big Shoulders Display',sans-serif;
+  font-family:var(--f-head,'Big Shoulders Display',sans-serif);
   text-transform:uppercase;
   letter-spacing:.01em;
   font-size:1.45rem;
@@ -775,50 +561,6 @@ footer a:hover{color:var(--brand)}
   font-size:.98rem;
   line-height:1.55;
   color:rgba(255,255,255,.86);
-}
-
-/* =====================================================================
-   Vertrauensleiste nur noch auf schmalen Geraeten
-   ===================================================================== */
-/* Ab 820px stehen dieselben Aussagen im schwarzen Subheader. */
-@media(min-width:820px){
-  .trust{display:none}
-}
-
-/* =====================================================================
-   Schlagworte im Subheader
-   ===================================================================== */
-.subheader-claim{
-  display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-  gap:6px 18px;
-  list-style:none;
-  margin:0;
-  padding:0;
-  min-width:0;
-}
-.subheader-claim li{display:flex;align-items:center;white-space:nowrap}
-/* Trennpunkt zwischen den Schlagworten, nicht vor dem ersten */
-.subheader-claim li + li::before{
-  content:'·';
-  margin-right:18px;
-  color:#6c7278;
-}
-
-/* Zwischen 820 und 1100px wird es in einer Zeile eng: dort die
-   Oeffnungszeiten ausblenden, die E-Mail bleibt. */
-@media(max-width:1099px){
-  .subheader-zeit{display:none}
-}
-
-/* Unter 820px nur die E-Mail zeigen — darunter zeigt die Vertrauensleiste
-   dieselben Schlagworte, doppelt waeren sie zwischen 760 und 819px sonst.
-   Steht bewusst nach der .subheader-claim-Grundregel weiter oben, sonst
-   wuerde deren unbedingtes display:flex dieses display:none ueberstimmen. */
-@media(max-width:819px){
-  .subheader-claim,.subheader-zeit{display:none}
-  .subheader-in{justify-content:center;min-height:34px}
 }
 
 /* =====================================================================

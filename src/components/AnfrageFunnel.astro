@@ -1,0 +1,592 @@
+---
+/**
+ * Dreistufiger Anfrage-Funnel in der Hero-Section der Startseite.
+ * Vorbild: der Bewerbungs-Funnel auf https://123pflege.at/franchise/ (Klassen
+ * .leiste / .leiste-schritt / .funnel-schritt / .funnel-karte--hero).
+ *
+ * Fasst zusammen, was vorher zwei getrennte Abschnitte waren:
+ *   1. Bereiche auswählen  (vorher: Bereiche.astro / TileSelect, Abschnitt #bereiche)
+ *   2. Kontaktdaten        (vorher: AnfrageFormular, Abschnitt #anfrage)
+ *   3. Fotos und Freitext
+ *
+ * Sendet über public/formular.php, Versandlogik gemeinsam in src/lib/formSubmit.ts.
+ * Die name-Attribute sind der Feldvertrag zur API und müssen stabil bleiben —
+ * sie sind identisch mit AnfrageFormular.astro (das auf /leistungen/ weiterlebt).
+ * Die Kachelauswahl trägt name="bereiche[]" direkt am Eingabefeld; der frühere
+ * Umweg über Chips und versteckte Felder entfällt.
+ */
+
+/** Dieselben Bereiche wie bisher in Bereiche.astro — Wortlaut unverändert. */
+const bereiche = [
+  'Büro & Praxis',
+  'Treppenhaus & Wohnanlage',
+  'Betrieb & Industriefläche',
+  'PV-Anlage am Wohnhaus',
+  'PV-Anlage auf Gewerbedach',
+  'PV-Freifläche',
+  'Natursteinboden innen',
+  'Naturstein außen',
+  'Fliesen & Feinsteinzeug',
+  'Hofeinfahrt & Zufahrt',
+  'Terrasse & Gartenwege',
+  'Platz, Parkplatz & Gelände',
+  'Fassade',
+  'Glas & Fenster',
+  'Graffiti-Entfernung',
+  'Etwas anderes',
+];
+
+/** Nur für die Anzeige: weiche Trennzeichen in den langen Woertern.
+ *  Am Handy stehen die Kacheln zweispaltig, dort bleiben 87 px Textbreite —
+ *  „Natursteinboden" allein ist 141 px breit und liefe aus der Kachel heraus.
+ *  `hyphens: auto` reicht nicht: Die deutsche Trennhilfe fehlt in manchen
+ *  Browsern (an diesem Projekt nachgemessen, 08.12.2026). Der Wert, der mit
+ *  dem Formular verschickt wird, bleibt unverändert ohne Trennzeichen. */
+const TRENNUNG: Array<[string, string]> = [
+  ['Treppenhaus', 'Treppen\u00ADhaus'],
+  ['Wohnanlage', 'Wohn\u00ADanlage'],
+  ['Industriefläche', 'Industrie\u00ADfläche'],
+  ['Wohnhaus', 'Wohn\u00ADhaus'],
+  ['Gewerbedach', 'Gewerbe\u00ADdach'],
+  ['Freifläche', 'Frei\u00ADfläche'],
+  ['Natursteinboden', 'Natur\u00ADstein\u00ADboden'],
+  ['Naturstein', 'Natur\u00ADstein'],
+  ['Feinsteinzeug', 'Fein\u00ADstein\u00ADzeug'],
+  ['Hofeinfahrt', 'Hof\u00ADeinfahrt'],
+  ['Gartenwege', 'Garten\u00ADwege'],
+  ['Parkplatz', 'Park\u00ADplatz'],
+  ['Entfernung', 'Ent\u00ADfernung'],
+];
+const mitTrennung = (text: string) =>
+  TRENNUNG.reduce((t, [wort, getrennt]) => t.split(wort).join(getrennt), text);
+
+/** Wie viele Bereiche am Handy sofort zu sehen sind. */
+const ZUERST_SICHTBAR = 5;
+
+const schritte = ['Bereiche', 'Kontakt', 'Fotos'];
+const haken = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`;
+---
+<div class="rechner funnel-karte funnel-karte--hero einstieg123-2" id="anfrage" data-funnel>
+  <div class="leiste" style="--fortschritt:0" data-leiste data-aktuell="1">
+    <span class="leiste-fuellung" aria-hidden="true"></span>
+    <ol class="leiste-punkte" style={`--schritte:${schritte.length}`}>
+      {schritte.map((name, i) => (
+        <li class:list={['leiste-schritt', i === 0 ? 'ist-aktuell' : 'ist-kommend']} aria-current={i === 0 ? 'step' : undefined}>
+          <span class="punkt" aria-hidden="true" set:html={haken} />
+          <span class="leiste-label">{name}<span class="sr-only" data-aktuell-hinweis>{i === 0 ? ' (aktueller Schritt)' : ''}</span></span>
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  <p class="sr-only" aria-live="polite" data-funnel-status>Schritt 1 von {schritte.length}</p>
+
+  <form id="afForm" name="anfrage" novalidate>
+    <input type="hidden" name="formular" value="anfrage">
+    <input type="hidden" name="_ts" id="afTs">
+    <div class="hp" aria-hidden="true">
+      <label for="afGotcha">Firmenwebsite</label>
+      <input type="text" id="afGotcha" name="_gotcha" tabindex="-1" autocomplete="off">
+    </div>
+
+    <!-- Schritt 1 — Bereiche (Mehrfachauswahl, mindestens einer) -->
+    <div class="funnel-schritt" data-schritt="1" id="bereiche" role="group" aria-labelledby="afTitel1">
+      <h3 class="funnel-titel" id="afTitel1" tabindex="-1">Was dürfen wir für Sie reinigen? <span class="optional">(mehrere möglich)</span></h3>
+      <div class="funnel-auswahl" id="afBereiche" data-auswahl>
+        {bereiche.map((name, i) => (
+          <label class:list={['funnel-wahl', i >= ZUERST_SICHTBAR && 'funnel-wahl--spaeter']}>
+            <input type="checkbox" name="bereiche[]" value={name}>
+            <span>{mitTrennung(name)}</span>
+          </label>
+        ))}
+      </div>
+      {/* Am Handy stehen die sechzehn Bereiche untereinander — zweieinhalb
+          Bildschirmhoehen, bevor „Weiter" ueberhaupt in Sicht kommt. Sichtbar
+          sind deshalb zuerst fuenf. Ohne JavaScript steht die Liste ganz da
+          und der Knopf verschwindet (siehe <noscript> unten). */}
+      <button type="button" class="funnel-mehr" data-mehr aria-expanded="false" aria-controls="afBereiche">
+        Weitere {bereiche.length - ZUERST_SICHTBAR} Bereiche anzeigen
+      </button>
+      <noscript>
+        <style is:inline>
+          .funnel-auswahl .funnel-wahl--spaeter { display: flex !important }
+          .funnel-mehr { display: none !important }
+        </style>
+      </noscript>
+      <p class="funnel-hinweis" data-hinweis role="alert"></p>
+      <div class="funnel-aktionen">
+        <button class="btn funnel-weiter" type="button" data-weiter>Weiter</button>
+      </div>
+    </div>
+
+    <!-- Schritt 2 — Kontaktdaten -->
+    <div class="funnel-schritt hidden" data-schritt="2" role="group" aria-labelledby="afTitel2">
+      <h3 class="funnel-titel" id="afTitel2" tabindex="-1">Wie erreichen wir Sie?</h3>
+      <p class="funnel-zusammenfassung" data-zusammenfassung></p>
+      <div class="funnel-felder">
+        <div class="f-full"><label for="afName">Name</label><input id="afName" name="name" type="text" required autocomplete="name" placeholder="Vor- und Nachname"></div>
+        <div><label for="afMail">E-Mail</label><input id="afMail" name="email" type="email" required autocomplete="email" placeholder="name@beispiel.at"></div>
+        <div><label for="afTel">Telefon <span class="optional-tag">(optional)</span></label><input id="afTel" name="telefon" type="tel" autocomplete="tel" placeholder="0664 1234567"></div>
+        <div><label for="afPlz">PLZ</label><input id="afPlz" name="plz" type="text" inputmode="numeric" required autocomplete="postal-code" placeholder="8041"></div>
+        <div><label for="afOrt">Ort <span class="optional-tag">(optional)</span></label><input id="afOrt" name="ort" type="text" autocomplete="address-level2" placeholder="Graz"></div>
+        <div class="f-full"><label for="afFirma">Firma / Hausverwaltung <span class="optional-tag">(optional)</span></label><input id="afFirma" name="firma" type="text" autocomplete="organization" placeholder="Falls vorhanden"></div>
+        <div class="f-full">
+          <label for="afAuftraggeber">Auftraggeber <span class="optional-tag">(optional)</span></label>
+          <select id="afAuftraggeber" name="auftraggeber">
+            <option value="" selected>Bitte wählen</option>
+            <option value="privat">Privat</option>
+            <option value="unternehmen">Unternehmen</option>
+            <option value="oeffentlich">Öffentlich</option>
+          </select>
+        </div>
+      </div>
+      <p class="funnel-hinweis" data-hinweis role="alert"></p>
+      <div class="funnel-aktionen">
+        <button class="funnel-zurueck" type="button" data-zurueck>Zurück</button>
+        <button class="btn funnel-weiter" type="button" data-weiter>Weiter</button>
+      </div>
+    </div>
+
+    <!-- Schritt 3 — Fotos und Freitext -->
+    <div class="funnel-schritt hidden" data-schritt="3" role="group" aria-labelledby="afTitel3">
+      <h3 class="funnel-titel" id="afTitel3" tabindex="-1">Worum geht es genau?</h3>
+      <div class="funnel-felder">
+        <div class="f-full"><label for="afNachricht">Ihr Anliegen</label><textarea id="afNachricht" name="nachricht" required rows="3" placeholder="Beschreiben Sie kurz Objekt und Problem."></textarea></div>
+        <div class="f-full">
+          <label for="afFotos">Fotos <span class="optional-tag">(optional)</span></label>
+          <div class="upload" id="afUploadZone">
+            <input id="afFotos" name="fotos[]" type="file" accept="image/*" multiple aria-describedby="afUploadHint">
+            <p class="upload-hint" id="afUploadHint">Fotos hierher ziehen oder antippen. Hilft besonders bei Stein- und Pflasterflächen. Maximal 10 Fotos, je bis 10 MB.</p>
+          </div>
+          <p class="upload-error" id="afUploadError" role="alert"></p>
+          <div class="upload-previews" id="afUploadPreviews"></div>
+        </div>
+        <div class="f-full">
+          <label class="checkbox-label">
+            <input type="checkbox" name="datenschutz" required>
+            <span>Ich habe die <a href="/datenschutz/">Datenschutzerklärung</a> gelesen und bin mit der Verarbeitung meiner Angaben einverstanden.</span>
+          </label>
+        </div>
+      </div>
+      <p class="form-error hidden" id="afFormError" role="alert"></p>
+      <p class="funnel-hinweis" data-hinweis role="alert"></p>
+      <div class="funnel-aktionen">
+        <button class="funnel-zurueck" type="button" data-zurueck>Zurück</button>
+        <button class="btn" id="afSendBtn" type="submit">Angebot anfordern</button>
+      </div>
+    </div>
+  </form>
+  {/* Die Fußzeile steht außerhalb der Schritte: nur so ist sie in jedem
+      Schritt gleich hoch — und nur dann liegt der blaue Knopf darüber
+      immer auf derselben Höhe. */}
+  <p class="funnel-fuss-note">Kostenlos und unverbindlich. Ihre Angaben werden ausschließlich zur Bearbeitung dieser Anfrage verwendet.</p>
+</div>
+
+<div class="modal-overlay hidden" id="afSuccessOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="afSuccessTitle">
+    <button type="button" class="modal-close" id="afSuccessCloseBtn" aria-label="Schließen">&times;</button>
+    <div class="done">
+      <div class="done-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></div>
+      <h3 class="display" id="afSuccessTitle" style="margin-bottom:10px">Danke für Ihre Anfrage!</h3>
+      <p id="afSuccessMsg" style="color:var(--grey-700);font-size:.98rem;max-width:44ch;margin:0 auto 8px">Sie erhalten eine Bestätigungs-E-Mail.</p>
+      <p id="afSuccessNote" class="modal-note modal-note--italic">Sollten Sie die Bestätigungs-E-Mail nicht gleich finden, schauen Sie auch im SPAM- oder JUNK-Ordner nach.</p>
+      <button class="btn btn--sm" id="afSuccessOkBtn" type="button" style="margin-top:16px;width:auto">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { submitForm } from '../lib/formSubmit';
+  import { initModal } from '../lib/modal';
+  import { brand } from '../config/brand';
+
+  (function () {
+    var karte = document.querySelector('[data-funnel]') as HTMLElement | null;
+    var form = document.getElementById('afForm') as HTMLFormElement | null;
+    if (!karte || !form) return;
+
+    var tsInput = document.getElementById('afTs') as HTMLInputElement | null;
+    var sendBtn = document.getElementById('afSendBtn') as HTMLButtonElement | null;
+    var formError = document.getElementById('afFormError');
+    var leiste = karte.querySelector('[data-leiste]') as HTMLElement | null;
+    var status = karte.querySelector('[data-funnel-status]');
+    var schritte = Array.from(form.querySelectorAll<HTMLElement>('.funnel-schritt'));
+    var punkte = Array.from(karte.querySelectorAll<HTMLElement>('.leiste-schritt'));
+    var zusammenfassung = form.querySelector('[data-zusammenfassung]');
+    var uploadZone = document.getElementById('afUploadZone');
+    var fileInput = document.getElementById('afFotos') as HTMLInputElement | null;
+    var uploadHint = document.getElementById('afUploadHint');
+    var uploadError = document.getElementById('afUploadError');
+    var uploadPreviews = document.getElementById('afUploadPreviews');
+    var successOverlay = document.getElementById('afSuccessOverlay');
+    var successMsg = document.getElementById('afSuccessMsg');
+    var successNote = document.getElementById('afSuccessNote');
+    if (!sendBtn || !successOverlay) return;
+
+    var anzahl = schritte.length;
+
+    // ---- Gleiche Knopfhöhe in allen Schritten ----------------------------
+    // Ohne das wächst die Karte mit dem jeweiligen Schritt und der blaue
+    // Knopf springt beim Weiterklicken. Darum einmal messen, wie hoch der
+    // längste Schritt ist, und dem Formular diese Mindesthöhe geben. Das
+    // Messen läuft in einem Rutsch, dazwischen zeichnet der Browser nicht.
+    // Nur ab 1000 px: darunter steht die Karte unter dem Foto und darf
+    // genau so hoch sein, wie ihr Inhalt es verlangt.
+    var breiteAbfrage = window.matchMedia('(min-width: 1000px)');
+
+    function hoeheFestlegen() {
+      if (!form) return;
+      form.style.minHeight = '';
+      if (!breiteAbfrage.matches) return;
+
+      // Die Zusammenfassungszeile steht beim Messen noch leer, waechst im
+      // Betrieb aber auf bis zu zwei Zeilen. Darum hier mit einem Platzhalter
+      // derselben Laenge messen — sonst springt die Karte beim Weiterklicken.
+      var zFeld = form.querySelector('[data-zusammenfassung]') as HTMLElement | null;
+      var zAlt = zFeld ? zFeld.textContent : null;
+      if (zFeld) zFeld.textContent = 'Platzhalter fuer die Messung der Kartenhoehe, lang genug fuer zwei volle Zeilen in der Karte.';
+
+      var merker = schritte.map(function (s) { return s.className; });
+      form.classList.add('misst');
+      schritte.forEach(function (s) { s.classList.remove('hidden', 'kommt', 'kommt-zurueck'); });
+      var hoch = 0;
+      schritte.forEach(function (s) { if (s.offsetHeight > hoch) hoch = s.offsetHeight; });
+      form.classList.remove('misst');
+      schritte.forEach(function (s, i) { s.className = merker[i]; });
+      if (zFeld) zFeld.textContent = zAlt;
+      if (hoch) form.style.minHeight = hoch + 'px';
+    }
+
+    hoeheFestlegen();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(hoeheFestlegen);
+
+    var messTimer = 0;
+    window.addEventListener('resize', function () {
+      window.clearTimeout(messTimer);
+      messTimer = window.setTimeout(hoeheFestlegen, 150);
+    });
+
+    // „Weitere Bereiche anzeigen" ist eine Einbahnstrasse: Wieder zuklappen
+    // wuerde bereits angehakte Bereiche verstecken, und niemand sucht einen
+    // Haken, den er nicht mehr sieht. Der Knopf verschwindet deshalb nach dem
+    // ersten Druck. Der Tastaturfokus wandert vorher auf den ersten neu
+    // sichtbaren Bereich — sonst stuende er auf einem Knopf, den es nicht
+    // mehr gibt, und spraenge an den Seitenanfang zurueck.
+    var mehrKnopf = form ? (form.querySelector('[data-mehr]') as HTMLButtonElement | null) : null;
+    var auswahlFeld = form ? (form.querySelector('[data-auswahl]') as HTMLElement | null) : null;
+    if (mehrKnopf && auswahlFeld) {
+      mehrKnopf.addEventListener('click', function () {
+        auswahlFeld!.classList.add('ist-offen');
+        mehrKnopf!.setAttribute('aria-expanded', 'true');
+        var ersterNeuer = auswahlFeld!.querySelector('.funnel-wahl--spaeter input') as HTMLInputElement | null;
+        if (ersterNeuer) ersterNeuer.focus();
+        mehrKnopf!.hidden = true;
+      });
+    }
+
+    var aktuell = 1;
+    var telefon = brand.unternehmen.telefon;
+    var telefonAnzeige = brand.unternehmen.telefonAnzeige;
+
+    if (tsInput) tsInput.value = String(Date.now());
+
+    // ---- Schrittwechsel ----
+    function hinweisLeeren() {
+      schritte.forEach(function (s) {
+        var h = s.querySelector('[data-hinweis]');
+        if (h) h.textContent = '';
+      });
+    }
+
+    function zusammenfassen() {
+      if (!zusammenfassung) return;
+      var gewaehlt = gewaehlteBereiche();
+      zusammenfassung.textContent = gewaehlt.length
+        ? 'Ihre Auswahl: ' + gewaehlt.join(', ')
+        : '';
+    }
+
+    function zeige(n: number, rueckwaerts?: boolean) {
+      aktuell = n;
+      schritte.forEach(function (s) {
+        var ist = Number(s.dataset.schritt) === n;
+        s.classList.toggle('hidden', !ist);
+        if (ist) {
+          s.classList.remove('kommt', 'kommt-zurueck');
+          // Neustart der Bewegung erzwingen
+          void s.offsetWidth;
+          s.classList.add(rueckwaerts ? 'kommt-zurueck' : 'kommt');
+        }
+      });
+      punkte.forEach(function (p, i) {
+        var nr = i + 1;
+        p.classList.toggle('ist-erledigt', nr < n);
+        p.classList.toggle('ist-aktuell', nr === n);
+        p.classList.toggle('ist-kommend', nr > n);
+        if (nr === n) p.setAttribute('aria-current', 'step');
+        else p.removeAttribute('aria-current');
+        var sr = p.querySelector('[data-aktuell-hinweis]');
+        if (sr) sr.textContent = nr === n ? ' (aktueller Schritt)' : '';
+      });
+      if (leiste) {
+        leiste.dataset.aktuell = String(n);
+        leiste.style.setProperty('--fortschritt', String((n - 1) / (anzahl - 1)));
+        leiste.classList.remove('schimmert');
+        void leiste.offsetWidth;
+        leiste.classList.add('schimmert');
+      }
+      if (status) status.textContent = 'Schritt ' + n + ' von ' + anzahl;
+      if (n === 2) zusammenfassen();
+      var legende = schritte[n - 1].querySelector<HTMLElement>('.funnel-titel');
+      if (legende) legende.focus({ preventScroll: true });
+    }
+
+    function gewaehlteBereiche() {
+      return Array.from(form!.querySelectorAll<HTMLInputElement>('input[name="bereiche[]"]:checked'))
+        .map(function (i) { return i.value; });
+    }
+
+    function pruefe(n: number) {
+      var feld = schritte[n - 1];
+      var hinweis = feld.querySelector('[data-hinweis]');
+      if (n === 1) {
+        if (!gewaehlteBereiche().length) {
+          if (hinweis) hinweis.textContent = 'Bitte wählen Sie mindestens einen Bereich aus.';
+          var erste = feld.querySelector<HTMLInputElement>('input[name="bereiche[]"]');
+          if (erste) erste.focus();
+          return false;
+        }
+        if (hinweis) hinweis.textContent = '';
+        return true;
+      }
+      // Schritte 2 und 3: nur die Felder dieses Schrittes prüfen
+      var felder = Array.from(feld.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('input, textarea, select'));
+      for (var i = 0; i < felder.length; i++) {
+        var f = felder[i];
+        if (typeof f.checkValidity === 'function' && !f.checkValidity()) {
+          if (hinweis) hinweis.textContent = '';
+          if (typeof f.reportValidity === 'function') f.reportValidity();
+          f.focus();
+          return false;
+        }
+      }
+      if (hinweis) hinweis.textContent = '';
+      return true;
+    }
+
+    form.querySelectorAll('[data-weiter]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (!pruefe(aktuell)) return;
+        if (aktuell < anzahl) zeige(aktuell + 1);
+      });
+    });
+    form.querySelectorAll('[data-zurueck]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        hinweisLeeren();
+        if (aktuell > 1) zeige(aktuell - 1, true);
+      });
+    });
+    // Auf einen erledigten Schritt zurückspringen
+    punkte.forEach(function (p, i) {
+      p.addEventListener('click', function () {
+        var nr = i + 1;
+        if (nr < aktuell) { hinweisLeeren(); zeige(nr, true); }
+      });
+    });
+    // Enter im Formular darf nicht vorzeitig absenden
+    form.addEventListener('keydown', function (e: KeyboardEvent) {
+      if (e.key !== 'Enter') return;
+      var ziel = e.target as HTMLElement;
+      if (ziel && ziel.tagName === 'TEXTAREA') return;
+      if (aktuell < anzahl) {
+        e.preventDefault();
+        if (pruefe(aktuell)) zeige(aktuell + 1);
+      }
+    });
+    form.querySelectorAll('input[name="bereiche[]"]').forEach(function (c) {
+      c.addEventListener('change', function () {
+        var h = schritte[0].querySelector('[data-hinweis]');
+        if (h && gewaehlteBereiche().length) h.textContent = '';
+      });
+    });
+
+    // ---- Fotoupload: Auswahl, Vorschau, Entfernen ----
+    var MAX_FILES = 10;
+    var MAX_SIZE = 10 * 1024 * 1024;
+    var MAX_EDGE = 2000;
+    var selectedFiles: File[] = [];
+
+    function defaultHint() {
+      return 'Fotos hierher ziehen oder antippen. Hilft besonders bei Stein- und Pflasterflächen. Maximal 10 Fotos, je bis 10 MB.';
+    }
+
+    function syncFileInput() {
+      if (!fileInput) return;
+      var dt = new DataTransfer();
+      selectedFiles.forEach(function (f) { dt.items.add(f); });
+      fileInput.files = dt.files;
+    }
+
+    function renderPreviews() {
+      if (!uploadPreviews || !uploadHint) return;
+      uploadPreviews.innerHTML = '';
+      selectedFiles.forEach(function (file, idx) {
+        var item = document.createElement('div');
+        item.className = 'upload-preview-item';
+        var img = document.createElement('img');
+        var url = URL.createObjectURL(file);
+        img.src = url;
+        img.alt = file.name;
+        img.addEventListener('load', function () { URL.revokeObjectURL(url); });
+        var removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'upload-preview-remove';
+        removeBtn.setAttribute('aria-label', 'Foto entfernen: ' + file.name);
+        removeBtn.textContent = '×';
+        removeBtn.addEventListener('click', function () {
+          selectedFiles.splice(idx, 1);
+          syncFileInput();
+          renderPreviews();
+        });
+        item.appendChild(img);
+        item.appendChild(removeBtn);
+        uploadPreviews!.appendChild(item);
+      });
+      uploadHint.textContent = selectedFiles.length
+        ? selectedFiles.length + ' Foto(s) ausgewählt.'
+        : defaultHint();
+    }
+
+    function addFiles(fileList: FileList | File[]) {
+      var errors: string[] = [];
+      Array.from(fileList).forEach(function (file) {
+        if (selectedFiles.length >= MAX_FILES) { errors.push('Maximal ' + MAX_FILES + ' Fotos möglich.'); return; }
+        if (!file.type.startsWith('image/')) { errors.push(file.name + ': kein Bildformat.'); return; }
+        if (file.size > MAX_SIZE) { errors.push(file.name + ': größer als 10 MB.'); return; }
+        selectedFiles.push(file);
+      });
+      syncFileInput();
+      renderPreviews();
+      if (uploadError) uploadError.textContent = errors.join(' ');
+    }
+
+    if (uploadZone && fileInput) {
+      ['dragover', 'dragenter'].forEach(function (ev) {
+        uploadZone!.addEventListener(ev, function (e) {
+          e.preventDefault();
+          uploadZone!.classList.add('is-dragover');
+        });
+      });
+      ['dragleave', 'drop'].forEach(function (ev) {
+        uploadZone!.addEventListener(ev, function () {
+          uploadZone!.classList.remove('is-dragover');
+        });
+      });
+      uploadZone.addEventListener('drop', function (e: DragEvent) {
+        e.preventDefault();
+        if (e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+      });
+      fileInput.addEventListener('change', function () {
+        if (fileInput!.files) addFiles(fileInput!.files);
+      });
+    }
+
+    // ---- Bilder vor dem Versand auf max. 2000px Kantenlänge verkleinern ----
+    async function resizeImageFile(file: File, maxEdge: number): Promise<File> {
+      if (!file.type.startsWith('image/') || file.type === 'image/svg+xml') return file;
+      try {
+        var bitmap = await createImageBitmap(file);
+        if (bitmap.width <= maxEdge && bitmap.height <= maxEdge) return file;
+        var scale = maxEdge / Math.max(bitmap.width, bitmap.height);
+        var w = Math.round(bitmap.width * scale);
+        var h = Math.round(bitmap.height * scale);
+        var canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return file;
+        ctx.drawImage(bitmap, 0, 0, w, h);
+        var type = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+        var blob: Blob | null = await new Promise(function (resolve) { canvas.toBlob(resolve, type, 0.85); });
+        if (!blob) return file;
+        return new File([blob], file.name, { type: blob.type, lastModified: Date.now() });
+      } catch (err) {
+        return file;
+      }
+    }
+
+    // ---- Erfolgs-Popup ----
+    function resetForm() {
+      form!.reset();
+      if (tsInput) tsInput.value = String(Date.now());
+      selectedFiles = [];
+      syncFileInput();
+      renderPreviews();
+      hinweisLeeren();
+      zeige(1, true);
+    }
+
+    var modal = initModal(successOverlay, resetForm);
+    var successCloseBtn = document.getElementById('afSuccessCloseBtn');
+    var successOkBtn = document.getElementById('afSuccessOkBtn');
+    if (successCloseBtn) successCloseBtn.addEventListener('click', function () { modal.close(); });
+    if (successOkBtn) successOkBtn.addEventListener('click', function () { modal.close(); });
+
+    function openSuccess(hinweis: string | null, demo: boolean) {
+      if (!successMsg || !successNote) return;
+      if (demo) {
+        successMsg.textContent = 'Testbetrieb — es wurden keine Daten übertragen.';
+        successNote.classList.add('hidden');
+      } else if (hinweis === 'rate-ip') {
+        successMsg.textContent = 'Ihre Anfrage wurde übermittelt. Eine Bestätigungs-E-Mail konnte nicht versendet werden — es sind höchstens drei Einsendungen pro Stunde von derselben IP-Adresse möglich.';
+        successNote.classList.add('hidden');
+      } else if (hinweis === 'rate-mail') {
+        successMsg.textContent = 'Ihre Anfrage wurde übermittelt. Eine Bestätigungs-E-Mail konnte nicht versendet werden — an dieselbe E-Mail-Adresse gehen höchstens zwei Bestätigungen pro Stunde.';
+        successNote.classList.add('hidden');
+      } else if (hinweis === 'bestaetigung-fehler') {
+        successMsg.textContent = 'Ihre Anfrage wurde übermittelt. Eine Bestätigungs-E-Mail konnte diesmal nicht versendet werden.';
+        successNote.classList.add('hidden');
+      } else {
+        successMsg.textContent = 'Sie erhalten eine Bestätigungs-E-Mail.';
+        successNote.classList.remove('hidden');
+      }
+      modal.open(sendBtn);
+    }
+
+    // ---- Versand ----
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (!pruefe(1)) { zeige(1, true); return; }
+      if (!pruefe(2)) { zeige(2, true); return; }
+      if (!pruefe(3)) return;
+
+      if (formError) { formError.classList.add('hidden'); formError.textContent = ''; }
+      sendBtn!.disabled = true;
+      var originalLabel = sendBtn!.textContent;
+      sendBtn!.textContent = 'Wird gesendet…';
+
+      try {
+        if (fileInput && fileInput.files && fileInput.files.length) {
+          var resized = await Promise.all(Array.from(fileInput.files).map(function (f) { return resizeImageFile(f, MAX_EDGE); }));
+          var dt = new DataTransfer();
+          resized.forEach(function (f) { dt.items.add(f); });
+          fileInput.files = dt.files;
+        }
+
+        var result = await submitForm(form!);
+        if (result.status === 'spam') return;
+        if (result.status === 'error') {
+          if (formError) {
+            formError.innerHTML = 'Ihre Anfrage konnte gerade nicht übermittelt werden. Bitte versuchen Sie es in ein paar Minuten noch einmal — oder rufen Sie uns an unter <a href="tel:' + telefon + '">' + telefonAnzeige + '</a>. Sie erreichen uns auch direkt unter <a href="mailto:' + brand.email + '">' + brand.email + '</a>.';
+            formError.classList.remove('hidden');
+          }
+          return;
+        }
+        openSuccess(result.status === 'ok' ? result.hinweis : null, result.status === 'demo');
+      } finally {
+        sendBtn!.disabled = false;
+        sendBtn!.textContent = originalLabel;
+      }
+    });
+  })();
+</script>

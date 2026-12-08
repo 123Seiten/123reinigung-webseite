@@ -16,7 +16,7 @@ const quellen = [...new Set(bildEintraege.map((b) => b.quelle))];
 
       <div class="legal">
         <div class="legal-section">
-          <h3 class="display">Diensteanbieter</h3>
+          <h2 class="display">Diensteanbieter</h2>
           <p>
             {brand.unternehmen.firmenwortlaut} i. G.<br>
             {brand.unternehmen.strasse}<br>
@@ -32,12 +32,12 @@ const quellen = [...new Set(bildEintraege.map((b) => b.quelle))];
         </div>
 
         <div class="legal-section">
-          <h3 class="display">Vertretungsberechtigte Geschäftsführung</h3>
+          <h2 class="display">Vertretungsberechtigte Geschäftsführung</h2>
           <p>{brand.unternehmen.geschaeftsfuehrung}</p>
         </div>
 
         <div class="legal-section">
-          <h3 class="display">Kontakt</h3>
+          <h2 class="display">Kontakt</h2>
           <p>
             Telefon: <a href={`tel:${brand.unternehmen.telefon}`}>{brand.unternehmen.telefonAnzeige}</a><br>
             E-Mail: <a href={`mailto:${brand.email}`}>{brand.email}</a>
@@ -45,12 +45,12 @@ const quellen = [...new Set(bildEintraege.map((b) => b.quelle))];
         </div>
 
         <div class="legal-section">
-          <h3 class="display">Unternehmensgegenstand</h3>
+          <h2 class="display">Unternehmensgegenstand</h2>
           <p>{brand.unternehmen.unternehmensgegenstand}</p>
         </div>
 
         <div class="legal-section">
-          <h3 class="display">Mitgliedschaften</h3>
+          <h2 class="display">Mitgliedschaften</h2>
           <p>
             {brand.unternehmen.kammer && <>Mitglied der {brand.unternehmen.kammer}<br /></>}
             Anwendbare Rechtsvorschriften: Gewerbeordnung (<a href="https://www.ris.bka.gv.at" target="_blank" rel="noopener">www.ris.bka.gv.at</a>)
@@ -58,7 +58,7 @@ const quellen = [...new Set(bildEintraege.map((b) => b.quelle))];
         </div>
 
         <div class="legal-section">
-          <h3 class="display">Berufsbezeichnung</h3>
+          <h2 class="display">Berufsbezeichnung</h2>
           <p>
             {brand.unternehmen.berufsbezeichnung}<br>
             Verliehen in {brand.unternehmen.verleihungsstaat}
@@ -66,12 +66,12 @@ const quellen = [...new Set(bildEintraege.map((b) => b.quelle))];
         </div>
 
         <div class="legal-section">
-          <h3 class="display">Behörde gemäß ECG</h3>
+          <h2 class="display">Behörde gemäß ECG</h2>
           <p>{brand.unternehmen.aufsichtsbehoerde}</p>
         </div>
 
         <div class="legal-section">
-          <h3 class="display">Streitbeilegung</h3>
+          <h2 class="display">Streitbeilegung</h2>
           <p>
             Wir sind weder bereit noch verpflichtet, an einem Streitbeilegungsverfahren vor einer
             Verbraucherschlichtungsstelle teilzunehmen.
@@ -80,7 +80,7 @@ const quellen = [...new Set(bildEintraege.map((b) => b.quelle))];
 
         {bildEintraege.length > 0 && (
           <div class="legal-section">
-            <h3 class="display">Bildquellen</h3>
+            <h2 class="display">Bildquellen</h2>
             {quellen.map((quelle) => {
               const lizenz = BILDQUELLEN_LIZENZ[quelle];
               return <p>Bildmaterial: {quelle}{lizenz && ` (${lizenz})`}.</p>;

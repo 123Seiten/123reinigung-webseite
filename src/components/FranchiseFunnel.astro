@@ -1,0 +1,419 @@
+---
+/**
+ * Dreistufiger Bewerbungs-Funnel in der Hero-Section der Franchise-Seite.
+ * Vorbild: der Bewerbungs-Funnel auf https://123pflege.at/franchise/.
+ *
+ * Fasst zusammen, was vorher zwei getrennte Abschnitte waren:
+ *   1. Bundesland auswählen   (vorher: TileSelect, Abschnitt #regionen)
+ *   2. Kontaktdaten           (vorher: FranchiseBewerbung, Abschnitt #bewerbung)
+ *   3. Betrieb oder Quereinstieg, Erfahrung, Startzeitpunkt
+ *
+ * Sendet über public/formular.php (formular=franchise). Die name-Attribute
+ * sind der Feldvertrag zur API: name, email, telefon, wunschgebiet,
+ * bestehender_betrieb, erfahrung, startzeitpunkt, datenschutz.
+ * `wunschgebiet` ist dort ein einzelner Text — die angekreuzten Bundesländer
+ * werden darum in ein verstecktes Feld zusammengeschrieben.
+ *
+ * Anrede: im Franchise-Bereich durchgehend „du" (siehe CLAUDE.md).
+ */
+const base = import.meta.env.BASE_URL;
+
+const regionen = [
+  'Burgenland',
+  'Kärnten',
+  'Niederösterreich',
+  'Oberösterreich',
+  'Salzburg',
+  'Steiermark',
+  'Tirol',
+  'Vorarlberg',
+  'Wien',
+];
+
+const schritte = ['Region', 'Kontakt', 'Hintergrund'];
+const haken = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`;
+---
+<div class="rechner funnel-karte funnel-karte--hero einstieg123-2" id="bewerbung" data-funnel>
+  <div class="leiste" style="--fortschritt:0" data-leiste data-aktuell="1">
+    <span class="leiste-fuellung" aria-hidden="true"></span>
+    <ol class="leiste-punkte" style={`--schritte:${schritte.length}`}>
+      {schritte.map((name, i) => (
+        <li class:list={['leiste-schritt', i === 0 ? 'ist-aktuell' : 'ist-kommend']} aria-current={i === 0 ? 'step' : undefined}>
+          <span class="punkt" aria-hidden="true" set:html={haken} />
+          <span class="leiste-label">{name}<span class="sr-only" data-aktuell-hinweis>{i === 0 ? ' (aktueller Schritt)' : ''}</span></span>
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  <p class="sr-only" aria-live="polite" data-funnel-status>Schritt 1 von {schritte.length}</p>
+
+  <form id="ffForm" name="franchise-bewerbung" novalidate>
+    <input type="hidden" name="formular" value="franchise">
+    <input type="hidden" name="_ts" id="ffTs">
+    <input type="hidden" name="wunschgebiet" id="ffWunschgebiet">
+    <div class="hp" aria-hidden="true">
+      <label for="ffGotcha">Firmenwebsite</label>
+      <input type="text" id="ffGotcha" name="_gotcha" tabindex="-1" autocomplete="off">
+    </div>
+
+    <!-- Schritt 1 — Bundesland -->
+    <div class="funnel-schritt" data-schritt="1" id="regionen" role="group" aria-labelledby="ffTitel1">
+      <h3 class="funnel-titel" id="ffTitel1" tabindex="-1">In welcher Region möchtest du starten? <span class="optional">(mehrere möglich)</span></h3>
+      <div class="funnel-auswahl">
+        {regionen.map((name) => (
+          <label class="funnel-wahl">
+            <input type="checkbox" name="regionen[]" value={name}>
+            <span>{name}</span>
+          </label>
+        ))}
+      </div>
+      <p class="funnel-hinweis" data-hinweis role="alert"></p>
+      <div class="funnel-aktionen">
+        <button class="btn funnel-weiter" type="button" data-weiter>Weiter</button>
+      </div>
+    </div>
+
+    <!-- Schritt 2 — Kontaktdaten -->
+    <div class="funnel-schritt hidden" data-schritt="2" role="group" aria-labelledby="ffTitel2">
+      <h3 class="funnel-titel" id="ffTitel2" tabindex="-1">Wie erreichen wir dich?</h3>
+      <p class="funnel-zusammenfassung" data-zusammenfassung></p>
+      <div class="funnel-felder">
+        <div class="f-full"><label for="ffName">Name</label><input id="ffName" name="name" type="text" required autocomplete="name" placeholder="Vor- und Nachname"></div>
+        <div><label for="ffMail">E-Mail</label><input id="ffMail" name="email" type="email" required autocomplete="email" placeholder="du@beispiel.at"></div>
+        <div><label for="ffTel">Telefon <span class="optional-tag">(optional)</span></label><input id="ffTel" name="telefon" type="tel" autocomplete="tel" placeholder="0664 1234567"></div>
+      </div>
+      <p class="funnel-hinweis" data-hinweis role="alert"></p>
+      <div class="funnel-aktionen">
+        <button class="funnel-zurueck" type="button" data-zurueck>Zurück</button>
+        <button class="btn funnel-weiter" type="button" data-weiter>Weiter</button>
+      </div>
+    </div>
+
+    <!-- Schritt 3 — Hintergrund -->
+    <div class="funnel-schritt hidden" data-schritt="3" role="group" aria-labelledby="ffTitel3">
+      <h3 class="funnel-titel" id="ffTitel3" tabindex="-1">Was bringst du mit?</h3>
+      <div class="funnel-felder">
+        <div class="f-full">
+          <span class="feld-titel">Ich bin:</span>
+          <div class="funnel-auswahl funnel-auswahl--zwei">
+            <label class="funnel-wahl">
+              <input type="radio" name="bestehender_betrieb" value="bestehender-betrieb" required>
+              <span>Bestehender Betrieb</span>
+            </label>
+            <label class="funnel-wahl">
+              <input type="radio" name="bestehender_betrieb" value="quereinsteiger" required>
+              <span>Quereinsteiger:in</span>
+            </label>
+          </div>
+        </div>
+        <div class="f-full"><label for="ffErfahrung">Bisherige Erfahrung <span class="optional-tag">(optional)</span></label><textarea id="ffErfahrung" name="erfahrung" rows="3" placeholder="Branche, Selbstständigkeit, was du mitbringst"></textarea></div>
+        <div class="f-full">
+          <label for="ffStart">Startzeitpunkt <span class="optional-tag">(optional)</span></label>
+          <select id="ffStart" name="startzeitpunkt">
+            <option value="" selected>Bitte wählen</option>
+            <option value="so-bald-wie-moeglich">So bald wie möglich</option>
+            <option value="3-monate">Innerhalb von 3 Monaten</option>
+            <option value="6-monate">Innerhalb von 6 Monaten</option>
+            <option value="offen">Noch offen</option>
+          </select>
+        </div>
+        <div class="f-full">
+          <label class="checkbox-label">
+            <input type="checkbox" name="datenschutz" required>
+            <span>Ich habe die <a href="/datenschutz/">Datenschutzerklärung</a> gelesen und bin mit der Verarbeitung meiner Angaben einverstanden.</span>
+          </label>
+        </div>
+      </div>
+      <p class="form-error hidden" id="ffFormError" role="alert"></p>
+      <p class="funnel-hinweis" data-hinweis role="alert"></p>
+      <div class="funnel-aktionen">
+        <button class="funnel-zurueck" type="button" data-zurueck>Zurück</button>
+        <button class="btn" id="ffSendBtn" type="submit">Bewerbung senden</button>
+      </div>
+    </div>
+  </form>
+  {/* Die Fußzeile steht außerhalb der Schritte: nur so ist sie in jedem
+      Schritt gleich hoch — und nur dann liegt der blaue Knopf darüber
+      immer auf derselben Höhe. */}
+  <p class="funnel-fuss-note">
+    Unverbindlich · Exklusiver Gebietsschutz ·
+    <a href={`${base}franchise/konditionen`}>Konditionen ansehen</a>
+  </p>
+</div>
+
+<div class="modal-overlay hidden" id="ffSuccessOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ffSuccessTitle">
+    <button type="button" class="modal-close" id="ffSuccessCloseBtn" aria-label="Schließen">&times;</button>
+    <div class="done">
+      <div class="done-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></div>
+      <h3 class="display" id="ffSuccessTitle" style="margin-bottom:10px">Danke für deine Bewerbung!</h3>
+      <p id="ffSuccessMsg" style="color:var(--grey-700);font-size:.98rem;max-width:44ch;margin:0 auto 8px">Du erhältst eine Bestätigungs-E-Mail.</p>
+      <p id="ffSuccessNote" class="modal-note modal-note--italic">Solltest du die Bestätigungs-E-Mail nicht gleich finden, schau auch im SPAM- oder JUNK-Ordner nach.</p>
+      <button class="btn btn--sm" id="ffSuccessOkBtn" type="button" style="margin-top:16px;width:auto">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { submitForm } from '../lib/formSubmit';
+  import { initModal } from '../lib/modal';
+  import { brand } from '../config/brand';
+
+  (function () {
+    var karte = document.querySelector('[data-funnel]') as HTMLElement | null;
+    var form = document.getElementById('ffForm') as HTMLFormElement | null;
+    if (!karte || !form) return;
+
+    var tsInput = document.getElementById('ffTs') as HTMLInputElement | null;
+    var gebietInput = document.getElementById('ffWunschgebiet') as HTMLInputElement | null;
+    var sendBtn = document.getElementById('ffSendBtn') as HTMLButtonElement | null;
+    var formError = document.getElementById('ffFormError');
+    var leiste = karte.querySelector('[data-leiste]') as HTMLElement | null;
+    var status = karte.querySelector('[data-funnel-status]');
+    var schritte = Array.from(form.querySelectorAll<HTMLElement>('.funnel-schritt'));
+    var punkte = Array.from(karte.querySelectorAll<HTMLElement>('.leiste-schritt'));
+    var zusammenfassung = form.querySelector('[data-zusammenfassung]');
+    var successOverlay = document.getElementById('ffSuccessOverlay');
+    var successMsg = document.getElementById('ffSuccessMsg');
+    var successNote = document.getElementById('ffSuccessNote');
+    if (!sendBtn || !successOverlay) return;
+
+    var anzahl = schritte.length;
+
+    // ---- Gleiche Knopfhöhe in allen Schritten ----------------------------
+    // Ohne das wächst die Karte mit dem jeweiligen Schritt und der blaue
+    // Knopf springt beim Weiterklicken. Darum einmal messen, wie hoch der
+    // längste Schritt ist, und dem Formular diese Mindesthöhe geben. Das
+    // Messen läuft in einem Rutsch, dazwischen zeichnet der Browser nicht.
+    // Nur ab 1000 px: darunter steht die Karte unter dem Foto und darf
+    // genau so hoch sein, wie ihr Inhalt es verlangt.
+    var breiteAbfrage = window.matchMedia('(min-width: 1000px)');
+
+    function hoeheFestlegen() {
+      if (!form) return;
+      form.style.minHeight = '';
+      if (!breiteAbfrage.matches) return;
+
+      // Die Zusammenfassungszeile steht beim Messen noch leer, waechst im
+      // Betrieb aber auf bis zu zwei Zeilen. Darum hier mit einem Platzhalter
+      // derselben Laenge messen — sonst springt die Karte beim Weiterklicken.
+      var zFeld = form.querySelector('[data-zusammenfassung]') as HTMLElement | null;
+      var zAlt = zFeld ? zFeld.textContent : null;
+      if (zFeld) zFeld.textContent = 'Platzhalter fuer die Messung der Kartenhoehe, lang genug fuer zwei volle Zeilen in der Karte.';
+
+      var merker = schritte.map(function (s) { return s.className; });
+      form.classList.add('misst');
+      schritte.forEach(function (s) { s.classList.remove('hidden', 'kommt', 'kommt-zurueck'); });
+      var hoch = 0;
+      schritte.forEach(function (s) { if (s.offsetHeight > hoch) hoch = s.offsetHeight; });
+      form.classList.remove('misst');
+      schritte.forEach(function (s, i) { s.className = merker[i]; });
+      if (zFeld) zFeld.textContent = zAlt;
+      if (hoch) form.style.minHeight = hoch + 'px';
+    }
+
+    hoeheFestlegen();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(hoeheFestlegen);
+
+    var messTimer = 0;
+    window.addEventListener('resize', function () {
+      window.clearTimeout(messTimer);
+      messTimer = window.setTimeout(hoeheFestlegen, 150);
+    });
+
+    var aktuell = 1;
+    var telefon = brand.unternehmen.telefon;
+    var telefonAnzeige = brand.unternehmen.telefonAnzeige;
+
+    if (tsInput) tsInput.value = String(Date.now());
+
+    function gewaehlteRegionen() {
+      return Array.from(form!.querySelectorAll<HTMLInputElement>('input[name="regionen[]"]:checked'))
+        .map(function (i) { return i.value; });
+    }
+
+    // Die angekreuzten Bundesländer in das Textfeld der Schnittstelle schreiben
+    function gebietSchreiben() {
+      if (gebietInput) gebietInput.value = gewaehlteRegionen().join(', ');
+    }
+
+    function hinweisLeeren() {
+      schritte.forEach(function (s) {
+        var h = s.querySelector('[data-hinweis]');
+        if (h) h.textContent = '';
+      });
+    }
+
+    function zeige(n: number, rueckwaerts?: boolean) {
+      aktuell = n;
+      schritte.forEach(function (s) {
+        var ist = Number(s.dataset.schritt) === n;
+        s.classList.toggle('hidden', !ist);
+        if (ist) {
+          s.classList.remove('kommt', 'kommt-zurueck');
+          void s.offsetWidth;
+          s.classList.add(rueckwaerts ? 'kommt-zurueck' : 'kommt');
+        }
+      });
+      punkte.forEach(function (p, i) {
+        var nr = i + 1;
+        p.classList.toggle('ist-erledigt', nr < n);
+        p.classList.toggle('ist-aktuell', nr === n);
+        p.classList.toggle('ist-kommend', nr > n);
+        if (nr === n) p.setAttribute('aria-current', 'step');
+        else p.removeAttribute('aria-current');
+        var sr = p.querySelector('[data-aktuell-hinweis]');
+        if (sr) sr.textContent = nr === n ? ' (aktueller Schritt)' : '';
+      });
+      if (leiste) {
+        leiste.dataset.aktuell = String(n);
+        leiste.style.setProperty('--fortschritt', String((n - 1) / (anzahl - 1)));
+        leiste.classList.remove('schimmert');
+        void leiste.offsetWidth;
+        leiste.classList.add('schimmert');
+      }
+      if (status) status.textContent = 'Schritt ' + n + ' von ' + anzahl;
+      if (n === 2 && zusammenfassung) {
+        var g = gewaehlteRegionen();
+        zusammenfassung.textContent = g.length ? 'Deine Wunschregion: ' + g.join(', ') : '';
+      }
+      var legende = schritte[n - 1].querySelector<HTMLElement>('.funnel-titel');
+      if (legende) legende.focus({ preventScroll: true });
+    }
+
+    function pruefe(n: number) {
+      var feld = schritte[n - 1];
+      var hinweis = feld.querySelector('[data-hinweis]');
+      if (n === 1) {
+        if (!gewaehlteRegionen().length) {
+          if (hinweis) hinweis.textContent = 'Bitte wähle mindestens ein Bundesland aus.';
+          var erste = feld.querySelector<HTMLInputElement>('input[name="regionen[]"]');
+          if (erste) erste.focus();
+          return false;
+        }
+        gebietSchreiben();
+        if (hinweis) hinweis.textContent = '';
+        return true;
+      }
+      if (n === 3 && !form!.querySelector('input[name="bestehender_betrieb"]:checked')) {
+        if (hinweis) hinweis.textContent = 'Bitte sag uns noch, ob du einen Betrieb hast oder quereinsteigst.';
+        var r = feld.querySelector<HTMLInputElement>('input[name="bestehender_betrieb"]');
+        if (r) r.focus();
+        return false;
+      }
+      var felder = Array.from(feld.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('input, textarea, select'));
+      for (var i = 0; i < felder.length; i++) {
+        var f = felder[i];
+        if (f.type === 'radio') continue; // oben schon geprüft
+        if (typeof f.checkValidity === 'function' && !f.checkValidity()) {
+          if (hinweis) hinweis.textContent = '';
+          if (typeof f.reportValidity === 'function') f.reportValidity();
+          f.focus();
+          return false;
+        }
+      }
+      if (hinweis) hinweis.textContent = '';
+      return true;
+    }
+
+    form.querySelectorAll('[data-weiter]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (!pruefe(aktuell)) return;
+        if (aktuell < anzahl) zeige(aktuell + 1);
+      });
+    });
+    form.querySelectorAll('[data-zurueck]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        hinweisLeeren();
+        if (aktuell > 1) zeige(aktuell - 1, true);
+      });
+    });
+    punkte.forEach(function (p, i) {
+      p.addEventListener('click', function () {
+        var nr = i + 1;
+        if (nr < aktuell) { hinweisLeeren(); zeige(nr, true); }
+      });
+    });
+    form.addEventListener('keydown', function (e: KeyboardEvent) {
+      if (e.key !== 'Enter') return;
+      var ziel = e.target as HTMLElement;
+      if (ziel && ziel.tagName === 'TEXTAREA') return;
+      if (aktuell < anzahl) {
+        e.preventDefault();
+        if (pruefe(aktuell)) zeige(aktuell + 1);
+      }
+    });
+    form.querySelectorAll('input[name="regionen[]"]').forEach(function (c) {
+      c.addEventListener('change', function () {
+        gebietSchreiben();
+        var h = schritte[0].querySelector('[data-hinweis]');
+        if (h && gewaehlteRegionen().length) h.textContent = '';
+      });
+    });
+
+    function resetForm() {
+      form!.reset();
+      if (tsInput) tsInput.value = String(Date.now());
+      gebietSchreiben();
+      hinweisLeeren();
+      zeige(1, true);
+    }
+
+    var modal = initModal(successOverlay, resetForm);
+    var successCloseBtn = document.getElementById('ffSuccessCloseBtn');
+    var successOkBtn = document.getElementById('ffSuccessOkBtn');
+    if (successCloseBtn) successCloseBtn.addEventListener('click', function () { modal.close(); });
+    if (successOkBtn) successOkBtn.addEventListener('click', function () { modal.close(); });
+
+    function openSuccess(hinweis: string | null, demo: boolean) {
+      if (!successMsg || !successNote) return;
+      if (demo) {
+        successMsg.textContent = 'Testbetrieb — es wurden keine Daten übertragen.';
+        successNote.classList.add('hidden');
+      } else if (hinweis === 'rate-ip') {
+        successMsg.textContent = 'Deine Bewerbung wurde übermittelt. Eine Bestätigungs-E-Mail konnte nicht versendet werden — es sind höchstens drei Einsendungen pro Stunde von derselben IP-Adresse möglich.';
+        successNote.classList.add('hidden');
+      } else if (hinweis === 'rate-mail') {
+        successMsg.textContent = 'Deine Bewerbung wurde übermittelt. Eine Bestätigungs-E-Mail konnte nicht versendet werden — an dieselbe E-Mail-Adresse gehen höchstens zwei Bestätigungen pro Stunde.';
+        successNote.classList.add('hidden');
+      } else if (hinweis === 'bestaetigung-fehler') {
+        successMsg.textContent = 'Deine Bewerbung wurde übermittelt. Eine Bestätigungs-E-Mail konnte diesmal nicht versendet werden.';
+        successNote.classList.add('hidden');
+      } else {
+        successMsg.textContent = 'Du erhältst eine Bestätigungs-E-Mail.';
+        successNote.classList.remove('hidden');
+      }
+      modal.open(sendBtn);
+    }
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (!pruefe(1)) { zeige(1, true); return; }
+      if (!pruefe(2)) { zeige(2, true); return; }
+      if (!pruefe(3)) return;
+      gebietSchreiben();
+
+      if (formError) { formError.classList.add('hidden'); formError.textContent = ''; }
+      sendBtn!.disabled = true;
+      var originalLabel = sendBtn!.textContent;
+      sendBtn!.textContent = 'Wird gesendet…';
+
+      try {
+        var result = await submitForm(form!);
+        if (result.status === 'spam') return;
+        if (result.status === 'error') {
+          if (formError) {
+            formError.innerHTML = 'Deine Bewerbung konnte gerade nicht übermittelt werden. Bitte versuche es in ein paar Minuten noch einmal — oder ruf uns an unter <a href="tel:' + telefon + '">' + telefonAnzeige + '</a>. Du erreichst uns auch direkt unter <a href="mailto:' + brand.email + '">' + brand.email + '</a>.';
+            formError.classList.remove('hidden');
+          }
+          return;
+        }
+        openSuccess(result.status === 'ok' ? result.hinweis : null, result.status === 'demo');
+      } finally {
+        sendBtn!.disabled = false;
+        sendBtn!.textContent = originalLabel;
+      }
+    });
+  })();
+</script>

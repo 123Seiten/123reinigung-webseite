@@ -1,0 +1,344 @@
+/* ===========================================================================
+   Feinschliff — Symbole, gestaffelte Einblendung, Fortschrittslinie.
+
+   Leitgedanke: Die Firma verkauft, dass sie die Oberfläche NICHT angreift.
+   Darum gibt es genau eine Bewegungsidee auf der Seite — eine dünne Linie,
+   die über eine Fläche läuft. Sie erscheint dreimal und sonst nirgends:
+   als laufende Umrandung der Funnel-Karte (funnel.css), als Fortschrittslinie
+   unter der Kopfleiste und als Verbindungslinie zwischen den vier Schritten.
+   Alles andere bleibt ruhig. Wird nach funnel.css geladen.
+   =========================================================================== */
+
+/* ---------- Symbole ---------- */
+.icon {
+  width: 28px; height: 28px;
+  flex: 0 0 auto;
+  color: var(--brand);
+  display: block;
+}
+/* Der Verbotsstrich steht frei, weil der dickere Strich darunter in der
+   Flächenfarbe liegt. Die Flächenfarbe wird vom Abschnitt gesetzt. */
+.icon-strich-frei { stroke: var(--icon-grund, var(--white)) }
+.icon-strich { stroke: var(--brand) }
+
+/* ---------- „Der Unterschied liegt darin, was wir nicht tun." ---------- */
+/* Symbol und Überschrift stehen in einer Zeile, der Text darunter bündig
+   zur Überschrift — so liest sich die Karte als Aussage, nicht als Kachel
+   mit Bildchen obendrauf. */
+.principles li { --icon-grund: var(--white) }
+.principles li b {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 10px;
+}
+.principles li .icon { width: 30px; height: 30px }
+
+/* ---------- Leistungen ---------- */
+.leistung-card { --icon-grund: var(--white) }
+.leistung-kopf {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 10px;
+}
+.leistung-kopf h3 { margin-bottom: 0 }
+/* Neben dem Icon bleiben in einer 260-px-Karte nur rund 165 px fuer die
+   Ueberschrift. In der Grundgroesse (bis 2,2 rem) laeuft „Gebaeudereinigung"
+   dort ueber den Rand hinaus — darum hier kleiner, umbruchfaehig und mit
+   min-width: 0, ohne das schrumpft ein Flex-Kind nie unter seinen Inhalt. */
+.leistung-kopf h3.display {
+  min-width: 0;
+  font-size: clamp(1.15rem, 1.6vw, 1.45rem);
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+.leistung-card .icon {
+  width: 34px; height: 34px;
+  transition: transform .5s cubic-bezier(.22, 1, .36, 1);
+}
+.leistung-card:hover .icon,
+.leistung-card:focus-visible .icon { transform: translateX(3px) }
+@media (prefers-reduced-motion: reduce) {
+  .leistung-card .icon { transition: none }
+  .leistung-card:hover .icon { transform: none }
+}
+
+/* ---------- Gestaffelte Einblendung ---------- */
+/* Die Abschnitte blenden schon ein (.reveal). Innerhalb einer Reihe folgen
+   die Karten einander mit kurzem Abstand — das liest sich als eine Bewegung
+   statt als vier gleichzeitige. Mehr als vier Stufen gibt es nicht; danach
+   würde das Warten spürbar. */
+.gestaffelt > * {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity .55s ease-out, transform .55s cubic-bezier(.22, 1, .36, 1);
+}
+.reveal.is-visible .gestaffelt > * { opacity: 1; transform: none }
+.reveal.is-visible .gestaffelt > :nth-child(1) { transition-delay: .04s }
+.reveal.is-visible .gestaffelt > :nth-child(2) { transition-delay: .12s }
+.reveal.is-visible .gestaffelt > :nth-child(3) { transition-delay: .2s }
+.reveal.is-visible .gestaffelt > :nth-child(n + 4) { transition-delay: .28s }
+@media (prefers-reduced-motion: reduce) {
+  .gestaffelt > * { opacity: 1 !important; transform: none !important; transition: none !important }
+}
+
+/* ---------- Vier Schritte: die Linie läuft mit ---------- */
+/* Der Inhalt ist wirklich eine Abfolge, darum die Nummern und darum die
+   Linie. Sie wächst einmal, wenn der Abschnitt ins Bild kommt. */
+.steps { position: relative }
+.steps::before {
+  content: "";
+  position: absolute; z-index: 1;
+  background: linear-gradient(90deg, var(--brand), var(--brand-on-dark));
+  left: 28px; right: 28px; top: 50px; height: 2px;
+  transform: scaleX(0); transform-origin: left center;
+  transition: transform 1.4s cubic-bezier(.33, 1, .68, 1) .25s;
+}
+.reveal.is-visible .steps::before { transform: scaleX(1) }
+@media (max-width: 999px) {
+  /* Bis 999 px stehen die Schritte in zwei Spalten oder untereinander —
+     eine durchgehende Linie wäre dort eine Behauptung, die das Raster
+     nicht einlöst. */
+  .steps::before { display: none }
+}
+@media (prefers-reduced-motion: reduce) {
+  .steps::before { transition: none; transform: scaleX(1) }
+}
+.step { position: relative; z-index: 2 }
+.step-n {
+  position: relative;
+  display: inline-block;
+  background: var(--ink);
+  padding-right: 14px;
+}
+
+/* ---------- Fortschritt unter der Kopfleiste ---------- */
+/* Zeigt, wie weit die Seite gelesen ist. Zwei Pixel, dieselbe Linie wie
+   überall. Ohne JavaScript bleibt sie unsichtbar — sie ist kein Inhalt. */
+.lesefortschritt {
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  background: linear-gradient(90deg, var(--brand), var(--brand-on-dark));
+  transform: scaleX(var(--gelesen, 0));
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+/* ---------- Bild auf einer Leistungsseite ---------- */
+/* Steht am Ende des grauen „Ursache"-Bandes: so bleibt der Wechsel
+   weiss/grau der Baender erhalten und der Text bekommt eine Pause,
+   bevor „Unser Verfahren" anfaengt. */
+.leistung-bild { margin: 30px 0 0 }
+.leistung-bild .bild-wrap { overflow: hidden; border-radius: var(--r) }
+.leistung-bild figcaption {
+  max-width: 62ch; margin-top: 10px;
+  font-size: .88rem; line-height: 1.5; color: var(--grey-700);
+}
+
+/* ---------- Abschluss-Band der Startseite ---------- */
+/* Foto ueber die volle Breite, darauf eine schwebende Karte. Das Band ist
+   ein normales Blockelement und damit schon so breit wie die Seite — kein
+   100vw-Trick, der bei sichtbarer Bildlaufleiste seitliches Scrollen
+   erzeugen wuerde. */
+.abschluss {
+  position: relative;
+  display: flex; align-items: center;
+  min-height: clamp(420px, 42vw, 560px);
+  padding-block: clamp(48px, 7vw, 90px);
+  overflow: hidden;
+  background: var(--ink);
+}
+.abschluss-bild { position: absolute; inset: 0 }
+.abschluss-bild .bild-wrap { position: absolute; inset: 0 }
+.abschluss-bild img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60% }
+/* Schleier: links am kraeftigsten, genau dort steht die Karte. Ohne ihn
+   stehen weisse Karte und helles Pflaster fast ohne Kante nebeneinander. */
+.abschluss-bild::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(100deg,
+    rgba(0, 91, 150, .62) 0%,
+    rgba(0, 40, 70, .42) 48%,
+    rgba(0, 0, 0, .22) 100%);
+}
+/* width: 100% ist noetig, weil .wrap hier Flex-Kind ist: ohne das schrumpft
+   es auf die Kartenbreite und die Karte landet mittig statt an der linken
+   Kante der Inhaltsspalte. */
+.abschluss .wrap { position: relative; z-index: 1; width: 100% }
+
+.abschluss-karte {
+  max-width: 580px;
+  padding: clamp(26px, 3.4vw, 40px);
+  background: var(--white);
+  border-radius: var(--karten-radius, 22px);
+  box-shadow: 0 34px 70px -34px rgba(0, 0, 0, .65);
+}
+.abschluss-karte h2.display { font-size: clamp(1.9rem, 3.1vw, 2.7rem); line-height: 1.02; margin-bottom: 14px }
+.abschluss-karte p { color: var(--grey-700); margin-bottom: 24px; max-width: 46ch }
+
+.abschluss-aktionen { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px }
+.abschluss-tel {
+  color: var(--grey-700); text-decoration: none;
+  font-size: .95rem; padding: 10px 0;
+}
+.abschluss-tel b { color: var(--brand); font-weight: 600 }
+.abschluss-tel:hover b { text-decoration: underline }
+.abschluss-tel:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px }
+
+@media (max-width: 599px) {
+  .abschluss { min-height: 0 }
+  .abschluss-karte { max-width: none }
+  .abschluss-aktionen .btn { width: 100% }
+}
+
+/* ---------- Die beiden Partner (Franchise-Seite) ----------
+   Vorher: jeder Punkt ein eigener weißer Kasten mit Rand auf weißem Grund —
+   das las sich wie eine Reihe Eingabefelder, und `.fit-grid` zentrierte die
+   kürzere Spalte senkrecht, wodurch die zweite Überschrift tiefer saß als die
+   erste. Jetzt: eine ruhige graue Fläche je Partner, beide oben bündig, die
+   Punkte durch Haarlinien getrennt statt einzeln gerahmt. */
+.partner-paar {
+  display: grid;
+  gap: 20px;
+  align-items: start;        /* NICHT center: sonst rutscht die kurze Karte nach unten */
+  margin-top: 34px;
+}
+@media (min-width: 860px) {
+  .partner-paar { grid-template-columns: 1fr 1fr; gap: 28px }
+}
+.partner-karte {
+  background: var(--grey-100);
+  border-radius: var(--r);
+  padding: clamp(22px, 2.6vw, 32px);
+}
+/* Kurzer blauer Balken wie `.rule`, nur kleiner: sagt, wo die Karte beginnt. */
+.partner-rolle {
+  display: flex; align-items: center; gap: 10px;
+  margin: 0 0 10px;
+  font-family: var(--f-text);
+  font-weight: 500; font-size: .86rem; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--brand);
+}
+.partner-rolle::before {
+  content: ""; width: 22px; height: 3px; flex: none; background: var(--brand);
+}
+/* Mindestens 28 px: Darunter wird Agdasima eng und schlecht lesbar
+   (Regel aus 123skill-schriften), darum beginnt der clamp bei 1,75 rem. */
+.partner-karte h3.display { margin: 0 0 4px; font-size: clamp(1.75rem, 2.2vw, 2rem); line-height: 1.05 }
+.partner-fakten { list-style: none; margin: 18px 0 0; padding: 0 }
+.partner-fakten li {
+  display: flex; gap: 12px;
+  /* 17 px statt der früheren 15,2 px: Die Zielgruppe der 123-Serie ist älter,
+     und das hier ist Fließtext, keine Bildunterschrift. */
+  font-size: 1.05rem; line-height: 1.6; color: var(--grey-700);
+  max-width: 54ch;
+}
+.partner-fakten li + li { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--grey-150) }
+/* Strich statt Häkchen: Häkchen versprechen einen Vorteil, hier stehen Tatsachen. */
+.partner-fakten li::before {
+  content: ""; flex: none; width: 14px; height: 2px;
+  margin-top: .8em; background: var(--brand);
+}
+
+/* ---------- Schirmherrschaften an die Marke ----------
+   Die CSS aus dem Skill sucht die Variablennamen der 123pflege-Serie
+   (--beere, --anthrazit, --text-2, --rose). Die gibt es hier nicht, also
+   werden die Stellschrauben auf die Farben dieser Seite gesetzt. */
+.sh-raster,
+.sh-titel,
+.sh-einleitung {
+  --sh-text: var(--ink);
+  --sh-text-2: var(--grey-700);
+  --sh-akzent: var(--brand);
+  --sh-flaeche: var(--grey-100);
+}
+/* Die Schirmherrschaften stehen ohne eigene Überschrift im Partner-Abschnitt.
+   Der Abstand, den sonst `.sh-titel` mitbringt, sitzt deshalb an der
+   Einleitung — sonst klebte das Raster an den beiden Partnerkarten. */
+.sh-einleitung { margin-top: clamp(40px, 5vw, 64px) }
+
+/* ===========================================================================
+   UX-Durchgang mit ui-ux-pro-max, Schwerpunkt Handy (08.12.2026).
+   Gemessen an der laufenden Seite bei 375 px, nicht geschätzt.
+   =========================================================================== */
+
+/* 1. Sprungziele nicht unter der klebenden Kopfleiste parken. Ohne
+      scroll-padding landet ein Anker — und beim Tabben auch der Tastaturfokus —
+      hinter der Leiste (84 px am Desktop, 68 px am Handy) bzw. hinter der
+      festen CTA-Leiste unten (74 px). */
+html { scroll-padding-top: 96px }
+@media (max-width: 999px) { html { scroll-padding: 80px 0 90px } }
+
+/* 2. „Bewegung reduzieren" heißt auch: nicht sanft scrollen. Die Regel in
+      global.css schaltet nur Animationen und Übergänge ab. */
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
+
+/* 3. iOS Safari zoomt beim Antippen in jedes Feld unter 16 px hinein; danach
+      sitzt der halbe Funnel außerhalb des Bildschirms. Die 0,95 rem aus
+      funnel.css sind 15,2 px — die 16-px-Regel in global.css greift dort
+      nicht, weil ein Klassenselektor sie schlägt (Media Query zählt nicht
+      zur Spezifität). */
+@media (max-width: 599px) {
+  .funnel-felder input,
+  .funnel-felder select,
+  .funnel-felder textarea { font-size: 16px }
+}
+
+/* 4. E-Mail und Telefon sind auf der Kontaktseite der kürzeste Weg zu uns —
+      als 23 px hohe Textzeile am Handy aber kaum zu treffen. */
+.mkt-list a[href^="mailto"],
+.mkt-list a[href^="tel"] {
+  display: inline-block;
+  min-height: 44px;
+  padding: 11px 0;
+  font-weight: 500;
+}
+
+/* 5. Der Franchise-Link in der Fußzeile war 43 px hoch — ein Pixel unter dem
+      Daumenmaß. */
+.franchise-link a { display: inline-block; min-height: 44px; padding: 11px 0 }
+
+/* 6. Dachzeilen standen bei 11,5 px. Gesperrte Versalschrift wird darunter
+      mühsam, erst recht für die ältere Zielgruppe der 123-Serie. */
+.eyebrow,
+.hero123 .hero123-dach,
+.compare-label { font-size: .8rem }
+
+/* 7. Beschriftungen im Formular: 13,1 px sind zu klein für die Zeile, die
+      sagt, was ins Feld gehört. */
+label { font-size: .9rem }
+.checkbox-label { font-size: .92rem }
+@media (max-width: 599px) { .funnel-felder label { font-size: .9rem } }
+
+/* 8. Das Ankreuzfeld der Einwilligung war 13 × 13 px. Die Beschriftung
+      daneben ist zwar die Tippfläche, treffen will man aber das Kästchen. */
+.checkbox-label input[type="checkbox"] { width: 20px; height: 20px; flex: none }
+
+/* 9. Der Verweis auf die Leistungsseite ist die Handlungsaufforderung der
+      Kachel und stand bei 13,6 px. */
+.leistung-link { font-size: .95rem }
+
+/* 10. Zahlenlabels im Rechner und in der Marktübersicht standen bei
+       11,5 px — das ist die Zeile, die sagt, was die große Zahl bedeutet. */
+.calc .lbl,
+.terms .lbl,
+.case .meta { font-size: .8rem }
+
+/* 11. „Anfragen →" am Ende des Leistungsabsatzes ist der einzige Weg zur
+       Übersichtsseite und war 22 px hoch. WCAG nimmt Links im Satz von der
+       44-px-Regel aus, am Handy trifft man sie trotzdem schlecht. */
+.leistungen-note a { display: inline-block; min-height: 44px; padding: 11px 0 }
+
+/* 12. „Datenschutzerklärung" ist in Agdasima breiter als die Textspalte am
+       Handy und schob die ganze Seite um 17 px zur Seite — gemessen bei
+       375 px. Die Trennstellen stehen als weiches Trennzeichen im Titel
+       selbst; `hyphens: auto` fängt weitere lange Wörter ab (greift, weil
+       <html lang="de"> gesetzt ist). Bewusst KEIN `overflow-wrap:
+       break-word` — das bricht ohne Trennstrich mitten im Wort
+       („DATENSCHUTZERKLÄR / UNG"). */
+.display { hyphens: auto }
+
+/* 13. Impressum und Datenschutz sprangen von h1 direkt auf h3. Die
+       Abschnitte sind jetzt h2 — sie sollen aber so groß bleiben wie vorher,
+       sonst erschlägt die Gliederung den Rechtstext. */
+.legal-section h2.display { font-size: clamp(1.8rem, 2.6vw, 2.2rem); line-height: 1.05 }
+
+/* 14. Telefon und E-Mail im Impressum stehen als eigene Zeilen, nicht im
+       Satz — also echte Tippflächen. */
+.legal-section a[href^="tel"],
+.legal-section a[href^="mailto"] { display: inline-block; min-height: 44px; padding: 11px 0 }

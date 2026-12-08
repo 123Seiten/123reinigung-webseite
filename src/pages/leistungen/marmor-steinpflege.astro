@@ -1,5 +1,6 @@
 ---
 import LeistungLayout from '../../layouts/LeistungLayout.astro';
+import InhaltsBild from '../../components/InhaltsBild.astro';
 ---
 <LeistungLayout
   title="Marmor & Naturstein reinigen und polieren | 123Reinigung"
@@ -27,6 +28,10 @@ import LeistungLayout from '../../layouts/LeistungLayout.astro';
         <p>Der erste ist der Farbstoff. Er sitzt in den Poren des Steins und lässt sich herausholen.</p>
         <p>Der zweite ist die Ätzung. Marmor ist Kalk in seiner edelsten Form, chemisch Kalziumkarbonat. Säure löst ihn auf — in Sekunden, nicht in Tagen. Die Oberfläche wird mikroskopisch rau und streut das Licht, statt es zu spiegeln. Genau das sieht man als matten Fleck. Kein Reinigungsmittel bringt ihn zurück, weil er kein Schmutz ist, sondern fehlender Stein.</p>
       </div>
+      <figure class="leistung-bild">
+        <InhaltsBild eintrag="leistungNaturstein" widths={[640, 960, 1280, 1800]} sizes="(min-width: 1248px) 1200px, 94vw" />
+        <figcaption>Polierter Naturstein verzeiht nichts. Ein falsches Pad oder ein säurehaltiger Reiniger ist im Glanzbild dauerhaft zu sehen.</figcaption>
+      </figure>
     </div>
   </section>
 

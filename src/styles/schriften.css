@@ -1,0 +1,55 @@
+/* ===========================================================================
+   Schrift-Set der 123-Serie: Agdasima (Überschriften) + Kanit (Fließtext),
+   Skill 123skill-schriften, Vorlage schriften-test.beispiel.css.
+
+   Lokal über @fontsource eingebunden — die Seite ruft Google nie auf (DSGVO).
+   Beide Schriften stehen unter der SIL Open Font License 1.1.
+
+   Abschalten: die Import-Zeile in src/layouts/Layout.astro entfernen. Dann
+   greifen die Rückfallwerte var(--f-head, 'Big Shoulders Display', …) bzw.
+   var(--f-text, 'Inter', …) — die beiden Schriften werden seit 08.12.2026
+   aber nicht mehr mitgeliefert (die neun @fontsource-Zeilen im Layout sind
+   entfallen, weil sie nirgends mehr gezeichnet wurden). Wer zurück will,
+   muss sie dort wieder eintragen.
+   =========================================================================== */
+@import '@fontsource/agdasima/latin-400.css';
+@import '@fontsource/agdasima/latin-700.css';
+@import '@fontsource/kanit/latin-300.css';
+@import '@fontsource/kanit/latin-400.css';
+@import '@fontsource/kanit/latin-500.css';
+@import '@fontsource/kanit/latin-600.css';
+
+:root {
+  --f-head: 'Agdasima', 'Kanit', sans-serif;
+  --f-text: 'Kanit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* Größenstufen der 123-Serie: Fließtext 19 px leicht, halbfett = 500.
+   19 statt der üblichen 16 px, weil die Zielgruppe der 123-Serie älter ist. */
+body { font-weight: 300; font-size: 1.1875rem }
+strong, b { font-weight: 500 }
+
+/* min(…, vw): lange Wörter wie „Spezialreinigung" passen auch auf 320 px */
+h1.display { font-size: min(clamp(2.9rem, 8vw, 5.4rem), 11vw) }
+h2.display { font-size: min(clamp(2.4rem, 4.4vw, 3.5rem), 9vw); line-height: 1 }
+h3.display { font-size: clamp(1.8rem, 2.6vw, 2.2rem); line-height: 1.05 }
+.lead { font-size: clamp(1.2rem, 1.7vw, 1.4rem); line-height: 1.5 }
+
+/* Agdasima hat nur 400 und 700 — alles andere wäre nachgefettet */
+.display, .hero123 h1,
+.sheet-total strong, .order-count, .price-claim, .calc .val,
+.step-n, .pillar-n, .terms .val { font-weight: 700 }
+
+/* Agdasima erst ab etwa 28 px: kleiner gesetzt wird sie eng und schlecht
+   lesbar. Alles darunter läuft in Kanit. */
+footer h3,
+.ref-objekt,
+.sheet-head strong,
+.order-head strong,
+.order-count small,
+.pain li b,
+.terms .val { font-family: var(--f-text); font-weight: 500 }
+
+/* Der Funnel in der Hero-Karte ist bewusst in Kanit — die Fragen sind
+   Fließtext, keine Schlagzeilen. */
+.funnel-titel { font-family: var(--f-text); font-weight: 500 }
