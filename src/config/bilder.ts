@@ -78,44 +78,25 @@ export const BILDER = {
     quelle: 'Langmann Facility Services',
     kiGeneriert: false,
   },
-  // ---- Hero-Hintergrund (von Hero123.astro über den Dateinamen geladen) ----
-  // Aufnahme vom Parlamentsauftrag. Gespiegelt und aufgehellt; die abgedeckte
-  // Laterne wurde entfernt und die arbeitende Person durch eine generierte
-  // Person ersetzt — deshalb kiGeneriert: true.
-  heroParlament: {
-    datei: 'hero-parlament.webp',
-    alt: 'Mitarbeiter im blauen Arbeitsanzug reinigt mit einem Flächenreiniger das Pflaster vor dem Parlament in Wien, im Hintergrund der Pallas-Athene-Brunnen',
-    beschreibung: 'Parlament Wien — Pflasterreinigung (Hero-Bild, abgebildete Person ist aus datenschutzrechtlichen Gründen KI-generiert)',
-    quelle: 'Langmann Facility Services',
-    kiGeneriert: true,
-  },
-
-  // Eigene Aufnahme im Hochformat 9:16 fuer schmale Geraete. Dort fuellt das
-  // Querformat den Bildausschnitt nicht sinnvoll: Der Mitarbeiter wuerde
-  // seitlich herausfallen. Ebenfalls mit ersetzter Person.
-  heroParlamentMobil: {
-    datei: 'hero-parlament-mobil.webp',
-    alt: 'Mitarbeiter im blauen Arbeitsanzug reinigt mit einem Flächenreiniger das Pflaster vor dem Parlament in Wien, dahinter der Pallas-Athene-Brunnen',
-    beschreibung: 'Parlament Wien — Pflasterreinigung (Hero-Bild Hochformat, abgebildete Person ist aus datenschutzrechtlichen Gründen KI-generiert)',
-    quelle: 'Langmann Facility Services',
-    kiGeneriert: true,
-  },
-
-  // ---- Franchise-Hero: Standbild des Hintergrundvideos ----
+  // ---- Hero-Hintergrund: Standbild des Hintergrundvideos ----
   // Erstes Einzelbild des eigenen Videos. Es wird gezeigt, solange das Video
-  // lädt, und dauerhaft bei „Bewegung reduzieren".
+  // lädt, und dauerhaft bei „Bewegung reduzieren". Start- und Franchise-Seite
+  // nutzen dasselbe Standbild — nur so ist der Wechsel vom Bild zum Video
+  // nicht zu sehen. Die frueheren Parlament-Hero-Bilder stehen deshalb nicht
+  // mehr auf der Seite und sind hier ausgetragen (die Dateien liegen noch in
+  // src/assets/bilder/).
 
   franchiseStand: {
     datei: 'franchise-stand.jpg',
     alt: 'Reinigungsmaschinen im Einsatz: Bürstenreinigung einer Photovoltaikanlage, Aufsitz-Scheuersaugmaschine und Einscheibenmaschine auf Steinboden',
-    beschreibung: 'Franchise-Seite — Standbild des Hintergrundvideos (Hochformat)',
+    beschreibung: 'Hero-Standbild des Hintergrundvideos, Hochformat (Startseite und Franchise-Seite)',
     quelle: 'Langmann Facility Services',
     kiGeneriert: false,
   },
   franchiseStandBreit: {
     datei: 'franchise-stand-breit.jpg',
     alt: 'Reinigungsmaschinen im Einsatz: Bürstenreinigung einer Photovoltaikanlage, Aufsitz-Scheuersaugmaschine und Einscheibenmaschine auf Steinboden',
-    beschreibung: 'Franchise-Seite — Standbild des Hintergrundvideos (Querformat)',
+    beschreibung: 'Hero-Standbild des Hintergrundvideos, Querformat (Startseite und Franchise-Seite)',
     quelle: 'Langmann Facility Services',
     kiGeneriert: false,
   },

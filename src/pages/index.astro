@@ -33,14 +33,23 @@ import schmalH264 from '../assets/video/franchise-mobil.mp4?url';
     KI-generiert — siehe src/config/bilder.ts, Eintrag heroParlament.
   */}
   <Hero123
-    bild="hero-parlament-mobil.webp"
-    bildBreit="hero-parlament.webp"
+    {/* Standbild = erstes Einzelbild des Videos, dasselbe wie auf der
+        Franchise-Seite. Vorher lag hier das Parlament-Foto: Beim Laden war
+        erst der Mitarbeiter vor dem Parlament zu sehen und eine halbe Sekunde
+        später sprang das Bild auf die Maschinen um. Das Video startet erst
+        nach dem `load`-Ereignis, der Wechsel ist also unvermeidbar — er darf
+        nur nicht zu sehen sein. Mit demselben Motiv ist er unsichtbar.
+        `fokus` und `drehpunkt` sind hier bewusst nicht gesetzt: Bei einem
+        Hero mit Video gibt `.hero123--video` ohnehin beiden denselben
+        Ausschnitt vor (50% 50%) und schaltet die Kamerafahrt ab. */}
+    bild="franchise-stand.jpg"
+    bildBreit="franchise-stand-breit.jpg"
     video={{
       breit: { av1: breitAv1, h264: breitH264 },
       mittel: { av1: mittelAv1, h264: mittelH264 },
       schmal: { av1: schmalAv1, h264: schmalH264 },
     }}
-    alt="Mitarbeiter im blauen Arbeitsanzug reinigt mit einem Flächenreiniger das Pflaster vor dem Parlament in Wien, im Hintergrund der Pallas-Athene-Brunnen"
+    alt="Reinigungsmaschinen im Einsatz: Bürstenreinigung einer Photovoltaikanlage, Aufsitz-Scheuersaugmaschine und Einscheibenmaschine auf Steinboden"
     dach="Für Flächen, die man nicht ersetzen kann"
     titel="<em>Spezial&shy;reinigung</em> für empfindliche Flächen."
     unterzeile="Wir reinigen dort, wo Fehler unverzeihlich sind — säurefrei, ohne Hochdruck, nach Herstellervorgabe."
@@ -51,8 +60,6 @@ import schmalH264 from '../assets/video/franchise-mobil.mp4?url';
     ]}
     variante="hoch"
     unterkante="180px"
-    fokus={{ standard: '50% 52%', ab1000: '50% 68%', ab1280: '50% 68%', bis599: '50% 53%' }}
-    drehpunkt="17% 45%"
   >
     <AnfrageFunnel slot="karte" />
     <SiegelStreifen slot="unten" klassen="einstieg123-3" />
