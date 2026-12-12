@@ -60,8 +60,12 @@ const TRENNUNG: Array<[string, string]> = [
 const mitTrennung = (text: string) =>
   TRENNUNG.reduce((t, [wort, getrennt]) => t.split(wort).join(getrennt), text);
 
-/** Wie viele Bereiche am Handy sofort zu sehen sind. */
-const ZUERST_SICHTBAR = 5;
+/** Wie viele Bereiche sofort zu sehen sind, der Rest kommt auf Knopfdruck.
+ *  Am Handy stehen sie einspaltig, ab 480 px zweispaltig — deshalb zwei
+ *  Schwellen: acht ergeben am Desktop vier volle Zeilen zu zwei Kacheln und
+ *  reichen genau bis an die Unterkante der Startkarte. */
+const ZUERST_SICHTBAR_HANDY = 5;
+const ZUERST_SICHTBAR_BREIT = 8;
 
 const schritte = ['Bereiche', 'Kontakt', 'Fotos'];
 const haken = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`;
@@ -94,22 +98,28 @@ const haken = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
       <h3 class="funnel-titel" id="afTitel1" tabindex="-1">Was dürfen wir für Sie reinigen? <span class="optional">(mehrere möglich)</span></h3>
       <div class="funnel-auswahl" id="afBereiche" data-auswahl>
         {bereiche.map((name, i) => (
-          <label class:list={['funnel-wahl', i >= ZUERST_SICHTBAR && 'funnel-wahl--spaeter']}>
+          <label class:list={[
+            'funnel-wahl',
+            i >= ZUERST_SICHTBAR_HANDY && 'funnel-wahl--spaeter',
+            i >= ZUERST_SICHTBAR_BREIT && 'funnel-wahl--spaeter-breit',
+          ]}>
             <input type="checkbox" name="bereiche[]" value={name}>
             <span>{mitTrennung(name)}</span>
           </label>
         ))}
       </div>
-      {/* Am Handy stehen die sechzehn Bereiche untereinander — zweieinhalb
-          Bildschirmhoehen, bevor „Weiter" ueberhaupt in Sicht kommt. Sichtbar
-          sind deshalb zuerst fuenf. Ohne JavaScript steht die Liste ganz da
-          und der Knopf verschwindet (siehe <noscript> unten). */}
+      {/* Sechzehn Bereiche auf einmal sind zu viel, bevor „Weiter" ueberhaupt
+          in Sicht kommt. Sichtbar sind deshalb zuerst fuenf (Handy) bzw. sechs
+          (ab 480 px). Im Knopf steht bewusst keine Zahl: Sie waere je nach
+          Breite eine andere. Ohne JavaScript steht die Liste ganz da und der
+          Knopf verschwindet (siehe <noscript> unten). */}
       <button type="button" class="funnel-mehr" data-mehr aria-expanded="false" aria-controls="afBereiche">
-        Weitere {bereiche.length - ZUERST_SICHTBAR} Bereiche anzeigen
+        Weitere Bereiche anzeigen
       </button>
       <noscript>
         <style is:inline>
-          .funnel-auswahl .funnel-wahl--spaeter { display: flex !important }
+          .funnel-auswahl .funnel-wahl--spaeter,
+          .funnel-auswahl .funnel-wahl--spaeter-breit { display: flex !important }
           .funnel-mehr { display: none !important }
         </style>
       </noscript>
@@ -233,28 +243,57 @@ const haken = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
     // Nur ab 1000 px: darunter steht die Karte unter dem Foto und darf
     // genau so hoch sein, wie ihr Inhalt es verlangt.
     var breiteAbfrage = window.matchMedia('(min-width: 1000px)');
+    var heroPlatz = document.querySelector('[data-hero123-platz]') as HTMLElement | null;
 
+    /**
+     * Die Karte ist am Desktop nur so hoch, wie Schritt 1 mit der Kurzliste sie
+     * braucht. Alles, was spaeter dazukommt — die aufgeklappten Bereiche, der
+     * laengere Kontaktschritt — legt sich ueber den Inhalt darunter, statt ihn
+     * zu schieben. Dafuer bekommt der Platzhalter des Heros genau diese
+     * Starthoehe; die Karte darin liegt dann absolut (hero123.css).
+     *
+     * Vorher hielt stattdessen eine Mindesthoehe am Formular alle drei Schritte
+     * auf der Hoehe des laengsten. Das vermied das Springen ebenso, liess aber
+     * auf Schritt 1 gut 250 px leere Flaeche stehen und streckte den Hero so
+     * weit, dass unter dem Siegelband eine weisse Luecke blieb.
+     *
+     * Gemessen wird immer der Startzustand, auch wenn gerade Schritt 2 offen
+     * ist oder die Liste schon aufgeklappt wurde: Beides wird kurz zurueck-
+     * gesetzt, gemessen und wiederhergestellt — ohne Zwischenbild, weil der
+     * Browser erst am Ende des Durchlaufs zeichnet.
+     */
     function hoeheFestlegen() {
-      if (!form) return;
+      if (!form || !karte) return;
       form.style.minHeight = '';
-      if (!breiteAbfrage.matches) return;
+      if (!heroPlatz) return;
+      if (!breiteAbfrage.matches) {
+        heroPlatz.classList.remove('ist-ueberlagernd');
+        heroPlatz.style.removeProperty('--hero123-zu');
+        return;
+      }
 
-      // Die Zusammenfassungszeile steht beim Messen noch leer, waechst im
-      // Betrieb aber auf bis zu zwei Zeilen. Darum hier mit einem Platzhalter
-      // derselben Laenge messen — sonst springt die Karte beim Weiterklicken.
-      var zFeld = form.querySelector('[data-zusammenfassung]') as HTMLElement | null;
-      var zAlt = zFeld ? zFeld.textContent : null;
-      if (zFeld) zFeld.textContent = 'Platzhalter fuer die Messung der Kartenhoehe, lang genug fuer zwei volle Zeilen in der Karte.';
-
+      var wahl = form.querySelector('[data-auswahl]') as HTMLElement | null;
+      var knopf = form.querySelector('[data-mehr]') as HTMLButtonElement | null;
+      var warOffen = wahl ? wahl.classList.contains('ist-offen') : false;
+      var warWeg = knopf ? knopf.hidden : false;
       var merker = schritte.map(function (s) { return s.className; });
-      form.classList.add('misst');
-      schritte.forEach(function (s) { s.classList.remove('hidden', 'kommt', 'kommt-zurueck'); });
-      var hoch = 0;
-      schritte.forEach(function (s) { if (s.offsetHeight > hoch) hoch = s.offsetHeight; });
-      form.classList.remove('misst');
+
+      if (wahl) wahl.classList.remove('ist-offen');
+      if (knopf) knopf.hidden = false;
+      schritte.forEach(function (s, i) {
+        s.className = i === 0 ? 'funnel-schritt' : 'funnel-schritt hidden';
+      });
+
+      var zu = (karte as HTMLElement).offsetHeight;
+
       schritte.forEach(function (s, i) { s.className = merker[i]; });
-      if (zFeld) zFeld.textContent = zAlt;
-      if (hoch) form.style.minHeight = hoch + 'px';
+      if (wahl && warOffen) wahl.classList.add('ist-offen');
+      if (knopf) knopf.hidden = warWeg;
+
+      if (zu) {
+        heroPlatz.style.setProperty('--hero123-zu', zu + 'px');
+        heroPlatz.classList.add('ist-ueberlagernd');
+      }
     }
 
     hoeheFestlegen();
@@ -278,8 +317,19 @@ const haken = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
       mehrKnopf.addEventListener('click', function () {
         auswahlFeld!.classList.add('ist-offen');
         mehrKnopf!.setAttribute('aria-expanded', 'true');
-        var ersterNeuer = auswahlFeld!.querySelector('.funnel-wahl--spaeter input') as HTMLInputElement | null;
-        if (ersterNeuer) ersterNeuer.focus();
+        // Ab 480 px stehen sechs Bereiche, darunter fuenf — der erste neu
+        // sichtbare ist also je nach Breite ein anderer.
+        var neuAb = window.matchMedia('(min-width: 480px)').matches
+          ? '.funnel-wahl--spaeter-breit input'
+          : '.funnel-wahl--spaeter input';
+        var ersterNeuer = auswahlFeld!.querySelector(neuAb) as HTMLInputElement | null;
+        // preventScroll, weil der Knopf gleich verschwindet: Der Fokus muss
+        // weiterwandern, sonst faellt er auf <body> und die Tastaturbedienung
+        // beginnt wieder am Seitenanfang. Scrollen soll er dabei aber nicht —
+        // mit der Maus zoege das die Seite unter dem Zeiger weg.
+        if (ersterNeuer) {
+          try { ersterNeuer.focus({ preventScroll: true }); } catch (e) { ersterNeuer.focus(); }
+        }
         mehrKnopf!.hidden = true;
       });
     }

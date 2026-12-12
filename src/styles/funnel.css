@@ -161,7 +161,14 @@
 /* minmax(0, 1fr) statt 1fr: Eine 1fr-Spalte wird nie schmaler als das
    laengste Wort darin. „PV-Freiflaechenanlage" hat die Kachel sonst auf
    390 px aufgeblasen und die ganze Seite seitlich verschiebbar gemacht. */
-.funnel-auswahl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px }
+.funnel-auswahl {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
+  /* align-content: start ist Pflicht, seit die Liste gekuerzt ist. Die Karte
+     hat am Desktop eine Mindesthoehe (hoeheFestlegen misst den laengsten
+     Schritt); ohne diese Zeile verteilt das Raster die uebrige Hoehe auf seine
+     Zeilen und aus 50-px-Kacheln werden 124-px-Kloetze. */
+  align-content: start;
+}
 /* Bis 479 px eine Spalte. Zweispaltig bleiben dort nur 136 px je Kachel und
    davon 87 px fuer den Text — „Natursteinboden" allein ist 141 px breit.
    Nachgemessen am 08.12.2026: zweispaltig standen elf der sechzehn Bereiche
@@ -169,11 +176,14 @@
    zuerst fuenf Bereiche und blendet den Rest auf Knopfdruck ein. */
 @media (max-width: 479px) { .funnel-auswahl { grid-template-columns: 1fr } }
 
-/* Kurzliste am Handy: Die Bereiche ab dem sechsten kommen erst auf Knopfdruck.
-   Ueber 479 px stehen sie zweispaltig und passen ohnehin, dort ist der Knopf
-   weg. */
+/* Kurzliste: Der Rest der Bereiche kommt erst auf Knopfdruck. Am Handy stehen
+   zuerst fuenf (einspaltig), ab 480 px acht — das sind dort vier volle Zeilen
+   zu zwei Kacheln, waehrend fuenf eine halbe Zeile stehen liessen. */
 @media (max-width: 479px) {
   .funnel-auswahl:not(.ist-offen) .funnel-wahl--spaeter { display: none }
+}
+@media (min-width: 480px) {
+  .funnel-auswahl:not(.ist-offen) .funnel-wahl--spaeter-breit { display: none }
 }
 .funnel-mehr {
   display: block; width: 100%; margin-top: 8px; min-height: 44px;
@@ -182,12 +192,12 @@
   font-family: inherit; font-size: .95rem; font-weight: 500; color: var(--brand);
   transition: border-color .14s ease, background .14s ease;
 }
-/* Muss NACH der Grundregel stehen: gleiche Spezifitaet, die spaetere gewinnt.
-   Umgekehrt blieb der Knopf am Desktop stehen, wo ohnehin alles sichtbar ist. */
-@media (min-width: 480px) { .funnel-mehr { display: none } }
+/* Der Knopf steht auf allen Breiten: Seit die Kurzliste auch ab 480 px gilt,
+   gibt es keine Breite mehr, auf der von Anfang an alle sechzehn Bereiche
+   sichtbar waeren. */
+.funnel-mehr[hidden] { display: none }
 .funnel-mehr:hover { border-color: var(--brand); background: var(--brand-tint) }
 .funnel-mehr:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px }
-.funnel-mehr[hidden] { display: none }
 .funnel-wahl {
   display: flex; align-items: center; gap: 9px; min-height: 38px;
   margin: 0; padding: 7px 10px; cursor: pointer;
@@ -261,7 +271,21 @@
     align-content: stretch;
     grid-auto-rows: minmax(44px, 1fr);
   }
+  /* ... aber nur bei vollstaendiger Liste. Solange die gekuerzte Liste steht,
+     laege derselbe Zuschlag auf vier statt acht Reihen: Aus 50-px-Kacheln
+     wuerden Kloetze. Dann behalten die Reihen ihre natuerliche Hoehe, und die
+     Aktionszeile holt sich den Platz nach unten.
+     [data-auswahl] grenzt das auf die Liste mit dem Knopf ein — der
+     Franchise-Funnel nutzt dieselben Klassen und soll weiter fuellen. */
+  .funnel-karte--hero .funnel-schritt:not(.hidden) > .funnel-auswahl[data-auswahl]:not(.ist-offen) {
+    flex: 0 0 auto;
+    align-content: start;
+    grid-auto-rows: minmax(44px, auto);
+  }
   .funnel-karte--hero .funnel-schritt:not(.hidden) .funnel-aktionen { margin-top: 12px }
+  .funnel-karte--hero .funnel-schritt:not(.hidden):has(> .funnel-auswahl[data-auswahl]:not(.ist-offen)) .funnel-aktionen {
+    margin-top: auto;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
